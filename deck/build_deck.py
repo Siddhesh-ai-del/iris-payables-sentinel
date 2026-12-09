@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Build deck/CodeRelay5_IRIS_skeleton.pptx from official template. Idempotent.
-Exactly 7 slides (official template limit). Copy follows the liked narrative
-(/tmp/opencode/deckcmp/liked.txt) in complete plain sentences, with the
+Exactly 7 slides = the official template pages only, in template order:
+Title, Problem, Product, Uniqueness, Tech Stack, Team, Reach Out.
+Copy follows the liked narrative in complete plain sentences, with the
 approved fact updates only: cloud model primary, local fallback, verified
-approval gate, verified ERP-timeout drill. REACH OUT slide is dropped.
+approval gate, verified ERP-timeout drill. The failure drill and feasibility
+content are folded into the Tech Stack page (slide 5); the template
+REACH OUT page is restored untouched as slide 7.
 """
 
 from pptx import Presentation
@@ -234,36 +237,6 @@ def style_cell(
         align=align,
         italic=italic,
     )
-
-
-def new_content_slide(prs, number_label, title, number_label_size=15):
-    slide = prs.slides.add_slide(prs.slide_layouts[2])  # CR Content
-    for sh in slide.shapes:
-        if sh.is_placeholder and sh.placeholder_format.idx == 105:
-            clear_tf(sh.text_frame)
-            para(
-                sh.text_frame,
-                number_label,
-                size=number_label_size,
-                bold=True,
-                color=CRIMSON,
-                font="Big Shoulders Display",
-                first=True,
-                space_after=0,
-            )
-        elif sh.is_placeholder and sh.placeholder_format.idx == 106:
-            clear_tf(sh.text_frame)
-            para(
-                sh.text_frame,
-                title,
-                size=40,
-                bold=True,
-                color=NAVY,
-                font="Big Shoulders Display",
-                first=True,
-                space_after=0,
-            )
-    return slide
 
 
 def notes_for(slide):
@@ -520,163 +493,180 @@ for r, row in enumerate(cap_rows):
                 fill=WHITE if r % 2 else CREAM,
             )
 
-# ---------------- Slide 5 (04): Tech stack + Architecture ----------------
+# ---------------- Slide 5 (04): Tech stack + Architecture + failure drill -------
+# The failure drill and feasibility lines from the retired extra page are
+# folded into this page below the stack table (compact 8pt block), so the
+# deck stays at exactly the 7 template pages. To make room legibly the
+# heading block moves up slightly and the boxes/table tighten a little.
 replace_body(
     orig[4],
     [
         [
             (
                 "Architecture: model to tools and skills via MCP to TrueForge 0.188.0 to the bundled chat interface.",
-                {"bold": True, "size": 15},
+                {"bold": True, "size": 13.5},
             )
         ],
     ],
-    size=15,
+    size=13.5,
 )
 s5 = orig[4]
-# shrink guidance box to header line only
 for sh in s5.shapes:
-    if sh.name == "Slide guidance (replace)":
-        sh.height = Inches(0.45)
+    if sh.is_placeholder and sh.placeholder_format.idx == 105:
+        sh.top = Inches(0.62)
+        sh.height = Inches(0.35)
+    elif sh.is_placeholder and sh.placeholder_format.idx == 106:
+        sh.top = Inches(1.02)
+        sh.height = Inches(0.70)
+    elif sh.name == "Slide guidance (replace)":
+        # shrink guidance box to header line only, tucked under the title
+        sh.top = Inches(1.82)
+        sh.height = Inches(0.30)
 # diagram row
 boxes = [
     (
         "MODEL",
-        "OpenRouter serves the primary model (nvidia/nemotron-3-ultra-550b-a55b:free, free tier) through a custom OpenAI-compatible provider in TrueForge. Local Ollama (qwen2.5:7b) is the fallback for privacy and offline use. The team measured 8/8 exception accuracy twice on the cloud model.",
+        "OpenRouter serves the primary model (nvidia/nemotron-3-ultra-550b-a55b:free, free tier) through a custom OpenAI-compatible provider. Local Ollama (qwen2.5:7b) is the privacy/offline fallback. Measured 8/8 twice.",
         NAVY2,
     ),
     (
         "MCP TOOLS AND SKILLS",
-        "Mock ERP, inbox, and goods-receipt tools connect through MCP (Model Context Protocol). New tools extend that path without changing the agent.",
+        "Mock ERP, inbox and goods-receipt tools via MCP (Model Context Protocol). New tools extend this path; the agent is unchanged.",
         NAVY2,
     ),
     (
         "TRUEFORGE 0.188.0",
-        "The root agent orchestrates the Reconciler and Chaser sub-agents in isolated contexts. Tool Approval gates irreversible actions. Compaction limits root context.",
+        "Root agent orchestrates Reconciler and Chaser sub-agents in isolated contexts. Tool Approval gates irreversible actions. Compaction limits root context.",
         MAROON,
     ),
     (
         "INTERFACE",
-        "The bundled chat UI shows the plan. It presents Allow and Deny controls. It delivers the final report. The team builds no custom frontend.",
+        "Bundled chat UI shows the plan, Allow/Deny controls and the final report. No custom frontend is built.",
         NAVY2,
     ),
 ]
 x = 0.6
 for i, (t, b, fill) in enumerate(boxes):
-    add_box(s5, x, 2.95, 2.82, 1.58, t, b, fill=fill, title_size=12, body_size=9.5)
+    add_box(s5, x, 2.20, 2.82, 1.12, t, b, fill=fill, title_size=11, body_size=8.5)
     if i < 3:
-        add_arrow(s5, x + 2.84, 3.62, 0.3, 0.26)
+        add_arrow(s5, x + 2.84, 2.64, 0.3, 0.24)
     x += 3.12
 # table below
 rows_data = [
     (
         "Frontend",
-        "The TrueForge bundled chat UI provides built-in Allow and Deny approval controls. The team builds no custom frontend.",
+        "TrueForge bundled chat UI has built-in Allow/Deny controls. No custom frontend is built.",
     ),
     (
         "Backend",
-        "The team pins TrueForge to version 0.188.0 exactly, never the latest tag. Mock MCP servers run over HTTP on localhost. No production database runs. The team commits synthetic fixtures: ERP JSON, inbox JSON, and goods-receipt CSV. All data is 100 percent synthetic.",
+        "Pin TrueForge 0.188.0 exactly, never latest. Mock MCP over HTTP on localhost; no production database. Synthetic fixtures: ERP JSON, inbox JSON, goods-receipt CSV (100 percent synthetic).",
     ),
     (
         "Database / data",
-        "No API key is committed to the repository. The cloud key lives only in local server settings.",
+        "No API key is committed to the repository; the cloud key lives only in local server settings.",
     ),
     (
         "AI model and reason",
-        "The cloud free tier costs nothing. The local fallback is free and private. Tests select models by measured tool-calling accuracy.",
+        "Cloud free tier costs nothing; local fallback is free/private. Models chosen by measured tool-calling accuracy.",
     ),
     (
         "Deploy",
-        "Round 1 runs on localhost only. A clean clone sets up the system in 10 commands or fewer.",
+        "Round 1 on localhost only. A clean clone sets up in 10 commands or fewer.",
     ),
 ]
 gt = s5.shapes.add_table(
-    len(rows_data), 2, Inches(0.6), Inches(4.62), Inches(12.13), Inches(1.78)
+    len(rows_data), 2, Inches(0.6), Inches(3.40), Inches(12.13), Inches(1.20)
 )
 tbl = gt.table
 tbl.columns[0].width = Inches(2.2)
 tbl.columns[1].width = Inches(9.93)
+for r, h in enumerate((0.21, 0.36, 0.21, 0.21, 0.21)):
+    tbl.rows[r].height = Inches(h)
 for r, (a, b) in enumerate(rows_data):
-    style_cell(tbl.cell(r, 0), a, size=11.5, bold=True, color=WHITE, fill=NAVY2)
-    style_cell(tbl.cell(r, 1), b, size=11.5, fill=WHITE if r % 2 == 0 else WARM)
+    style_cell(tbl.cell(r, 0), a, size=10.5, bold=True, color=WHITE, fill=NAVY2)
+    style_cell(tbl.cell(r, 1), b, size=10, fill=WHITE if r % 2 == 0 else WARM)
+    for c in (0, 1):  # tighter padding so LibreOffice keeps the set row heights
+        tbl.cell(r, c).margin_top = Inches(0.02)
+        tbl.cell(r, c).margin_bottom = Inches(0.02)
 
-# Workflow (slide 3) and capability map (slide 4) are integrated above.
-
-# ---------------- Slide 6 (new): Safety and Feasibility ----------------
-ff = new_content_slide(prs, "05", "SAFETY AND FEASIBILITY")
+# Compact failure drill (folded in from the retired extra page) + feasibility.
 ff_rows = [
-    ("Most likely failure", "What the agent does", "What it never does"),
+    ("Failure drill: most likely failure", "What the agent does", "What it never does"),
     (
         "ERP timeout during the run",
-        "Verified live: six injected ERP timeouts, six retries, fallback to the goods-receipt sheet, run completed 8/8 in 197.6s. The report flags the failure, the retry and the fallback source.",
+        "Verified live: six injected ERP timeouts, six retries, fallback to goods-receipt sheet, completed 8/8 in 197.6s; report flags failure/retry/source.",
         "Never release payment against an unverified purchase order.",
     ),
     (
         "Ambiguous exception or wrong approver",
-        "Hold the item and pause. Escalate to the human. Resolve the approver again from the directory.",
-        "Never send a chase to the wrong person and never guess a resolution.",
+        "Hold item, pause and escalate to human; re-resolve approver from directory.",
+        "Never chase the wrong person; never guess a resolution.",
     ),
     (
         "MCP or model tool-call failure",
-        "Stop only the failed step. The root agent keeps the plan. Rerun that single step or report the action as blocked.",
-        "Never fail silently and never fall back to an ungated send or payment.",
+        "Stop only the failed step; root keeps plan; rerun that step or report it blocked.",
+        "Never fail silently; never fall back to ungated send/payment.",
     ),
 ]
-gt = ff.shapes.add_table(
-    len(ff_rows), 3, Inches(0.6), Inches(2.30), Inches(12.13), Inches(2.05)
+gtf = s5.shapes.add_table(
+    len(ff_rows), 3, Inches(0.6), Inches(4.68), Inches(12.13), Inches(0.92)
 )
-tbl = gt.table
-tbl.columns[0].width = Inches(3.1)
-tbl.columns[1].width = Inches(4.7)
-tbl.columns[2].width = Inches(4.33)
-tbl.rows[0].height = Inches(0.32)
-for rr in (1, 2, 3):
-    tbl.rows[rr].height = Inches(0.58)
+tblf = gtf.table
+tblf.columns[0].width = Inches(2.7)
+tblf.columns[1].width = Inches(5.6)
+tblf.columns[2].width = Inches(3.83)
+tblf.rows[0].height = Inches(0.18)
+for rr, rh in ((1, 0.32), (2, 0.21), (3, 0.21)):
+    tblf.rows[rr].height = Inches(rh)
 for r, row in enumerate(ff_rows):
     for c, val in enumerate(row):
         if r == 0:
             style_cell(
-                tbl.cell(r, c), val, size=11, bold=True, color=WHITE, fill=CRIMSON
+                tblf.cell(r, c), val, size=8, bold=True, color=WHITE, fill=CRIMSON
             )
         else:
             style_cell(
-                tbl.cell(r, c),
+                tblf.cell(r, c),
                 val,
-                size=10.5,
+                size=8,
                 bold=(c == 0),
                 fill=WHITE if r % 2 else CREAM,
             )
-tb = ff.shapes.add_textbox(Inches(0.6), Inches(4.52), Inches(12.13), Inches(2.05))
+        tblf.cell(r, c).margin_top = Inches(0.02)
+        tblf.cell(r, c).margin_bottom = Inches(0.02)
+tb = s5.shapes.add_textbox(Inches(0.6), Inches(5.70), Inches(12.13), Inches(0.62))
 tf = tb.text_frame
 clear_tf(tf)
 feas = [
     (
         "Build sequence:  ",
-        "Round 1 runs Dec 9 to Dec 12. The team validates tool calling first. The team verified the core loop with one injected ERP timeout. The team records deliverables and video. The team rehearses and submits by 21:00 on Dec 12.",
+        "Round 1 Dec 9-12: validate tool calling first, prove core loop (verified with injected ERP timeout), record deliverables/video, rehearse, submit by 21:00 Dec 12.",
     ),
     (
         "Risks and controls:  ",
-        "The team measures model tool-calling accuracy early. The local fallback model covers cloud quota or connectivity failures. MCP transport runs over HTTP from day one. The team pins TrueForge to version 0.188.0 against weekly upstream breaks. The team verified the approval pause with both Allow and Deny.",
+        "Measure tool-calling accuracy early; local fallback covers cloud quota/connectivity; MCP over HTTP day one; pin 0.188.0 vs weekly upstream breaks; Allow/Deny verified.",
     ),
     (
         "Cost:  ",
-        "Round 1 costs zero rupees. Local and free models run the agent on synthetic data. No API key enters the repository. All servers run on localhost.",
+        "Zero rupees in Round 1; free/local models on synthetic data; no API key in repo; localhost only.",
     ),
     (
         "Round 2 scope:  ",
-        "Round 2 runs 30 hours from Jan 15 to Jan 17. The team proves the core loop in Round 1 first. Round 1 results then guide Round 2 scope. A local prototype needs no city rollout.",
+        "30 hours Jan 15-17; Round 1 proves core loop first and guides Round 2 scope; local prototype needs no city rollout.",
     ),
 ]
 for i, (a, b) in enumerate(feas):
     rich_para(
         tf,
         [(a, {"bold": True, "color": CRIMSON}), (b, {})],
-        size=11,
+        size=8,
         first=(i == 0),
-        space_after=4,
+        space_after=2,
     )
 
-# ---------------- Slide 7 (orig 5): Team ----------------
+# Workflow (slide 3) and capability map (slide 4) are integrated above.
+
+# ---------------- Slide 6 (orig 5): Team ----------------
 team_names = ["Siddhesh Kadlag", "Prachi Kale", "Triveni Dange", "Harshal Pawar"]
 team_labels = ["TEAM LEAD", "MEMBER 1", "MEMBER 2 (OPTIONAL)", "MEMBER 3 (OPTIONAL)"]
 detail_shapes = [sh for sh in orig[5].shapes if sh.name.endswith("details")]
@@ -693,28 +683,33 @@ for sh, name, label in zip(detail_shapes, team_names, team_labels):
     )
     para(sh.text_frame, f"Name: {name}", size=14, space_after=0)
 
-# The template REACH OUT slide (orig[6]) is dropped to honour the
-# official 7-slide limit (template notes it can be removed on submission).
+# The template REACH OUT slide (orig[6]) is kept untouched (organizer
+# contacts and the small INSTRUCTION line exactly as in the template; the
+# instruction to remove it on submission is recorded in the speaker notes).
+# Sole cosmetic fix: the template stores "Aarush Mahawar" as two runs with
+# 2pt character tracking (spc=200), which makes LibreOffice/pdftotext
+# extract it letter-spaced ("A a r u s h ...") unlike the other organizer
+# names. Merge the runs and drop the tracking on this name only so it
+# extracts as plain text; the visual difference is negligible.
+for sh in orig[6].shapes:
+    if sh.has_text_frame and sh.text_frame.text.strip() == "Aarush Mahawar":
+        for p in sh.text_frame.paragraphs:
+            runs = list(p.runs)
+            if len(runs) > 1:
+                runs[0].text = "Aarush Mahawar"
+                for r in runs[1:]:
+                    r._r.getparent().remove(r._r)
+            for r in p.runs:
+                r._r.get_or_add_rPr().set("spc", "0")
+            end = p._p.find(qn("a:endParaRPr"))
+            if end is not None:
+                end.set("spc", "0")
+        break
 
-# ---------------- Reorder to final 7, dropping REACH OUT ----------------
-# Final: title, problem, product+workflow, uniqueness+capability map,
-# tech stack, safety/feasibility (new), team.
-final = [orig[0], orig[1], orig[2], orig[3], orig[4], ff, orig[5]]
-sldIdLst = prs.slides._sldIdLst
-# Current prs.slides order: orig0..6, ff (new appended last).
-current = list(prs.slides)
-elem_of = {id(s): el for s, el in zip(current, list(sldIdLst))}
-drop_el = elem_of[id(orig[6])]
-drop_rid = drop_el.get(qn("r:id")) if drop_el is not None else None
-for el in list(sldIdLst):
-    sldIdLst.remove(el)
-for s in final:
-    sldIdLst.append(elem_of[id(s)])
-if drop_rid:
-    try:
-        prs.part.drop_rel(drop_rid)
-    except Exception:
-        pass
+# ---------------- Final order: exactly the 7 template pages ----------------
+# Title, problem, product+workflow, uniqueness+capability map,
+# tech stack+failure drill+feasibility, team, reach out.
+final = list(orig)
 for i, s in enumerate(final, 1):
     if i > 1:  # title slide has no page number in the template
         slide_number(s, i)
@@ -728,9 +723,12 @@ MAP = (
     "TrueForge capability map (Tool Approval compulsory with verified Allow "
     "and Deny, Sub-Agents, MCP Tools and Skills, Context Engineering); "
     "S5 04 tech stack and architecture MODEL to MCP TOOLS AND SKILLS to "
-    "TRUEFORGE 0.188.0 to INTERFACE; S6 safety and feasibility (failure "
-    "drill table, build sequence, risks, cost, Round 2 scope); S7 team "
-    "members. REACH OUT slide dropped for the 7-slide limit.\n"
+    "TRUEFORGE 0.188.0 to INTERFACE, with the failure drill mini-table and "
+    "feasibility lines (build sequence, risks and controls, cost, Round 2 "
+    "scope) folded in below the stack table; S6 team members; S7 template "
+    "REACH OUT page kept untouched (organizer contacts as in the template). "
+    "Template INSTRUCTION line on S7: you can remove this during submission "
+    "(kept as in the template per user ruling).\n"
     "Copy follows the liked narrative in complete plain sentences, with these "
     "updated facts only: the cloud model is primary (OpenRouter, "
     "nvidia/nemotron-3-ultra-550b-a55b:free, free tier) and measured 8/8 "

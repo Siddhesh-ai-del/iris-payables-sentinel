@@ -2,7 +2,9 @@
 """Build deck/CodeRelay5_IRIS_skeleton.pptx from official template. Idempotent.
 Content strictly from .hackathon/plan.md, recon files, model-decision amendment
 (2026-12-09 cloud pivot), /tmp/opencode/cloudtest/report.md, docs/local-run-notes.md
-and mock-mcp/README.md; unknowns marked [TBD]. TASK-10 content update.
+and mock-mcp/README.md; unknowns marked [TBD]. TASK-10 content update;
+TASK-13 update (TASK-07 live evidence, commit 3660155): ERP-timeout injection
+verified live + precise Tool Approval wording (cloud ALLOW pending quota).
 """
 
 from pptx import Presentation
@@ -369,7 +371,7 @@ replace_body(
         ],
         [
             (
-                "•  Human Tool Approval gate before money moves or a vendor is emailed — verified BOTH Allow and Deny (deny → payment not executed, invoice unchanged)",
+                "•  Human Tool Approval gate before money moves or a vendor is emailed — Allow and Deny both verified to gate payment release (deny → no execution; allow → released in mock)",
                 {},
             )
         ],
@@ -412,7 +414,7 @@ replace_body(
         [("What we do differently", {"bold": True, "color": CRIMSON})],
         [
             (
-                "•  One specific job, not a category: AP exception chasing. The irreversible step (release payment) makes Tool Approval load-bearing — the agent cannot finish without a human Allow.",
+                "•  One specific job, not a category: AP exception chasing. The irreversible step (release payment) makes Tool Approval load-bearing — payment release cannot proceed without a human Allow.",
                 {},
             )
         ],
@@ -424,7 +426,7 @@ replace_body(
         ],
         [
             (
-                "•  Failure is designed-in: ERP timeout → retry → fallback to goods-receipt sheet → flagged in report (as designed; live injection pending TASK-07 — not claimed as shown until recorded).",
+                "•  Failure is designed-in and verified live: ERP timeout → retry → fallback to goods-receipt sheet → flagged in report (6 timeouts → 6 retries → fallback; run completed 8/8 in 197.6s).",
                 {},
             )
         ],
@@ -469,7 +471,7 @@ boxes = [
     ),
     (
         "INTERFACE",
-        "Bundled TrueForge chat UI — visible plan, Allow/Deny buttons (verified both), final report. No custom UI / TS SDK in Round 1.",
+        "Bundled TrueForge chat UI — visible plan, Allow/Deny buttons (deny → no execution; allow → released in mock), final report. No custom UI / TS SDK in Round 1.",
         NAVY2,
     ),
 ]
@@ -495,7 +497,7 @@ rows_data = [
     ),
     (
         "AI / model — why",
-        "Cloud primary justified by verified Reconciler 8/8 twice incl. evidence, sequential chaining, drafts per exception. Limit: free-tier latency — full sweep needs ~7 min (≥420s) + retry. Local fallback agent iris-payables-sentinel-local-fallback: privacy/offline.",
+        "Cloud primary justified by verified Reconciler 8/8 twice incl. evidence, sequential chaining, drafts per exception. Limit: free-tier latency — full sweep needs ~7 min (≥420s) + retry. Free-tier daily quota can interrupt long demos; local fallback agent covers this.",
     ),
     (
         "Deploy",
@@ -548,7 +550,7 @@ wf_steps = [
     ),
     (
         "6 · GATE",
-        "▶ TOOL APPROVAL PAUSE — human Allow/Deny in chat UI before any irreversible action; verified BOTH allow and deny (deny → payment not executed, invoice unchanged)",
+        "▶ TOOL APPROVAL PAUSE — Allow and Deny both verified to gate payment release (deny → no execution; allow → released in mock)",
         CRIMSON,
     ),
     (
@@ -599,7 +601,7 @@ cap_rows = [
     ("Capability", "Where it is used in this agent", "Why the agent fails without it"),
     (
         "01 · Tool Approval ★ compulsory",
-        "Step-6 gates by literal tool name: erp.release_payment · inbox.send_email · inbox.send_chase — verified BOTH Allow and Deny (deny → payment not executed, invoice unchanged)",
+        "Step-6 gates by literal tool name: erp.release_payment · inbox.send_email · inbox.send_chase — Allow and Deny both verified to gate payment release (deny → no execution; allow → released in mock)",
         "Without it the agent would pay mismatched invoices and email vendors unreviewed — no human ever sees it",
     ),
     (
@@ -628,8 +630,8 @@ gt = cap.shapes.add_table(
 )
 tbl = gt.table
 tbl.columns[0].width = Inches(2.9)
-tbl.columns[1].width = Inches(4.3)
-tbl.columns[2].width = Inches(4.93)
+tbl.columns[1].width = Inches(4.6)
+tbl.columns[2].width = Inches(4.63)
 for r, row in enumerate(cap_rows):
     for c, val in enumerate(row):
         if r == 0:
@@ -648,12 +650,12 @@ for r, row in enumerate(cap_rows):
             style_cell(
                 tbl.cell(r, c),
                 val,
-                size=11.5,
+                size=10.5 if (r == 1 and c == 1) else 11.5,
                 bold=(c == 0),
                 fill=WHITE if r % 2 else CREAM,
             )
 gb = cap.shapes.add_shape(
-    MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(5.62), Inches(12.13), Inches(0.95)
+    MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(5.68), Inches(12.13), Inches(0.95)
 )
 gb.adjustments[0] = 0.08
 gb.fill.solid()
@@ -676,7 +678,7 @@ para(
 )
 para(
     tf,
-    "erp.release_payment · inbox.send_email · inbox.send_chase gated by literal name (not @write/@destructive — unlabeled tools would run unapproved). Reads & drafts ungated. Verified BOTH Allow and Deny.",
+    "erp.release_payment · inbox.send_email · inbox.send_chase gated by literal name (not @write/@destructive — unlabeled tools would run unapproved). Reads & drafts ungated. Deny → no execution; allow → released in mock.",
     size=12,
     color=WHITE,
     space_after=0,
@@ -687,8 +689,8 @@ ff = new_content_slide(prs, "SAFETY · FEASIBILITY", "FAILURE DRILL · FEASIBILI
 ff_rows = [
     ("Most likely failure", "What the agent does", "What it never does"),
     (
-        "ERP timeout — injected failure #1 (as designed; live injection pending TASK-07)",
-        "Retry → fallback to goods-receipt sheet/source → flagged in final report",
+        "ERP timeout — injected failure #1 (verified live, TASK-07)",
+        "ERP-timeout injection verified live: 6 injected timeouts → 6 retries → goods-receipt sheet fallback → run completed 8/8 in 197.6s; failure, retry and fallback flagged in the report.",
         "Release payment against an unverified PO",
     ),
     (
@@ -707,8 +709,8 @@ gt = ff.shapes.add_table(
 )
 tbl = gt.table
 tbl.columns[0].width = Inches(3.1)
-tbl.columns[1].width = Inches(5.2)
-tbl.columns[2].width = Inches(3.83)
+tbl.columns[1].width = Inches(4.7)
+tbl.columns[2].width = Inches(4.33)
 for r, row in enumerate(ff_rows):
     for c, val in enumerate(row):
         if r == 0:
@@ -737,7 +739,7 @@ feas = [
     ),
     (
         "Honest limits:  ",
-        "Free-tier latency — full sweep needs ~7 min (≥420s) budget + smoke/retry (one transient ETIMEDOUT in cloud test, no 429 observed). Synthetic data only: cloud path sends synthetic data to OpenRouter — no real data. Local Ollama qwen2.5:7b fallback kept for privacy/offline.",
+        "Free-tier latency — full sweep needs ~7 min (≥420s) budget + smoke/retry; free-tier daily quota can interrupt long demos; local fallback agent covers this. Synthetic data only: cloud path sends synthetic data to OpenRouter — no real data. Local Ollama qwen2.5:7b fallback kept for privacy/offline.",
     ),
     (
         "Risks owned:  ",
@@ -818,9 +820,11 @@ MAP = (
     "Reconciler→Chaser chaining with real data, drafts per exception; local fallback Ollama qwen2.5:7b (ollama-local) as iris-payables-sentinel-local-fallback "
     "(privacy/offline); /tmp/opencode/cloudtest/report.md (same results + ≥420s budget/retry, synthetic-data-only cloud condition); docs/local-run-notes.md; "
     "mock-mcp/README.md (custom mock MCP over HTTP: ERP/inbox/GR sheet, 520-row ledger, literal-name gating; Exa optional). "
-    "Tool Approval gates erp.release_payment/inbox.send_email/inbox.send_chase by literal name — verified BOTH Allow and Deny (deny → payment not executed, invoice unchanged). "
-    "Failure drill: ERP timeout → retry → fallback to goods-receipt sheet → flagged in report AS DESIGNED, live injection pending TASK-07 (not claimed as shown). "
-    "Honest limits: free-tier latency (~7 min/≥420s full sweep + smoke/retry), synthetic data only (cloud sends synthetic data to OpenRouter; no real data, no keys in repo). "
+    "Tool Approval gates erp.release_payment/inbox.send_email/inbox.send_chase by literal name. "
+    "Tool Approval verified with both decisions: DENY blocked `erp.release_payment` (invoice unchanged); ALLOW released payment on the local-fallback agent. Cloud ALLOW run pending free-tier quota. "
+    "On-slide short form used where space is tight: Allow and Deny both verified to gate payment release (deny → no execution; allow → released in mock). "
+    "Failure drill: ERP-timeout injection verified live: 6 injected timeouts → 6 retries → goods-receipt sheet fallback → run completed 8/8 in 197.6s; failure, retry and fallback flagged in the report (TASK-07 attempt 2, reports/latest.md run 2). "
+    "Honest limits: free-tier latency (~7 min/≥420s full sweep + smoke/retry); free-tier daily quota can interrupt long demos; local fallback agent covers this; synthetic data only (cloud sends synthetic data to OpenRouter; no real data, no keys in repo). "
     "Feasibility: all localhost, ₹0, pinned TrueForge 0.188.0, build Dec 9–12, submission target Dec 12 21:00 IST. "
     "[TBD] placeholders left deliberately: team email/phone/year, college, real-world frequency stat, Round-2 criteria — not fabricated. "
     "No claim asserts a capability absent from the running demo; Memory/Sandbox marked not claimed (stretch)."
@@ -834,9 +838,9 @@ set_notes(
 )
 
 prs.core_properties.title = (
-    "Code Relay 5.0 — Team IRIS: IRIS Payables Sentinel (TASK-10 content)"
+    "Code Relay 5.0 — Team IRIS: IRIS Payables Sentinel (TASK-13 final)"
 )
 prs.core_properties.author = "Team IRIS"
-prs.core_properties.subject = "Round 1 deck (10 slides) from official template; verified content per model-decision amendment 2026-12-09, cloud-test report, and mock-mcp/README.md"
+prs.core_properties.subject = "Round 1 deck (10 slides) from official template; verified content per model-decision amendment 2026-12-09, cloud-test report, mock-mcp/README.md, and TASK-07 live evidence (commit 3660155)"
 prs.save(OUT)
 print("saved", OUT, "slides:", len(prs.slides.__iter__.__self__._sldIdLst))

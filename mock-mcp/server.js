@@ -229,7 +229,7 @@ const TOOLS = {
         `Hello${approver ? ` ${approver.name.split(" ")[0]}` : ""},`,
         ``,
         `Invoice ${invoice_id} (${inv.vendor_name}) cannot be paid as billed:`,
-        `- PO ${inv.po_id}: ordered ${po.qty_ordered} units at USD ${po.unit_price_ordered}`,
+        `- PO ${inv.po_id}: ordered ${po.qty_ordered} units at USD ${po.unit_price}`,
         `- Invoiced: ${inv.qty_invoiced} units at USD ${inv.unit_price_invoiced} (USD ${inv.amount_invoiced})`,
         `- Goods receipt: ${inv.goods_receipt_id || "none on file"}`,
         `- Exception type: ${exception_type || "to be classified"}`,

@@ -1,0 +1,23 @@
+{
+  "_note": "TrueForge 0.188.0 has NO named-subagent spec field. Dynamic sub-agents are created at runtime when the root model calls the built-in create_sub_agent tool {name, input}; config.dynamic_sub_agents.enabled=true is the only spec switch (verified in @truefoundry/trueforge-core 0.188.0 dist/core/capabilities/builtins/DynamicSubAgents.js and agentSpec schema). This file is the delegation template: the root passes title/input_template as the create_sub_agent arguments. It is NOT registered anywhere and NOT a TrueForge spec field.",
+  "name": "Reconciler",
+  "role": "3-way match invoice<->PO<->goods-receipt + ledger digestion, in an isolated child context",
+  "tool_scope": "TrueForge copies the parent's full toolSets to dynamic sub-agents (same tools, no per-subagent scoping possible). Role-level scoping below is by instruction only.",
+  "allowed_tools_by_instruction": [
+    "erp.get_purchase_order",
+    "sheet.get_goods_receipts",
+    "erp.get_ledger_dump"
+  ],
+  "forbidden_tools_by_instruction": [
+    "erp.release_payment",
+    "inbox.send_email",
+    "inbox.send_chase"
+  ],
+  "input_template": "You must call tools before you reply. After the tool calls, your final reply must be ONLY a JSON array of exactly 8 objects in invoice order, no other text. Invoice data (invoice_id, po_id, qty_invoiced, unit_price_invoiced, amount_invoiced, goods_receipt_id): <ROOT FORWARDS COMPACT FIELDS FROM inbox.list_invoices>. REQUIRED TOOL CALLS first: erp.get_purchase_order (no args lists all POs); sheet.get_goods_receipts (no args lists all GRs); erp.get_ledger_dump limit 5 offset 0. Classification rules in order: no GR row for po_id -> missing_gr; else same po/qty/price/amount/GR as earlier invoice -> duplicate; else qty_invoiced != qty_ordered or != qty_received -> qty_mismatch; else unit_price_invoiced != unit_price_ordered -> price_variance; else clean. Final JSON array objects have keys invoice_id, po_id, classification, evidence; evidence keys qty_invoiced, qty_ordered, qty_received, unit_price_invoiced, unit_price_ordered, goods_receipt_id, amount_invoiced (null only when the value does not exist).",
+  "expected_output": "JSON array exception list with evidence pointers (invoice_id, po_id, classification, evidence field values) covering all 8 invoices INV-1041..INV-1048",
+  "notes": [
+    "Root forwards compact invoice fields (id/po/qty/price/amount/GR) in the input; asking the child to re-list invoices made qwen2.5:7b narrate results instead of classifying (spawn/spawn2 probes).",
+    "tool-first + keys-in-words JSON-only final reply worked (spawn4 isolated INV-1041 clean; full4 all-8 valid JSON). Braces-template examples confused the model.",
+    "Ledger page limit 5 offset 0: full 520-row dump in one call triggers TrueForge LargeToolResponse blocking (observed in full5) and derails the child into summarizing entries."
+  ]
+}

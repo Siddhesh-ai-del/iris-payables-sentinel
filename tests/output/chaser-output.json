@@ -1,0 +1,23 @@
+[
+  {
+    "invoice_id": "INV-1044",
+    "classification": "missing_gr",
+    "approver": "Marta Kowalski",
+    "recommended_resolution": "hold",
+    "draft": "{\"exception_type\": \"missing_gr\", \"tone\": \"recommend\"}"
+  },
+  {
+    "invoice_id": "INV-1047",
+    "classification": "duplicate",
+    "approver": "Sarah Linden",
+    "recommended_resolution": "hold",
+    "draft": "{\"exception_type\": \"duplicate\", \"tone\": \"recommend\"}"
+  },
+  {
+    "invoice_id": "INV-1048",
+    "classification": "qty_mismatch",
+    "approver": "Priya Nair",
+    "recommended_resolution": "hold",
+    "draft": "{\"exception_type\": \"qty_mismatch\", \"tone\": \"recommend\"}"
+  }
+]

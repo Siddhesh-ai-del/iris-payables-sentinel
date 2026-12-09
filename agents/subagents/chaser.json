@@ -1,0 +1,26 @@
+{
+  "_note": "TrueForge 0.188.0 has NO named-subagent spec field. Dynamic sub-agents are created at runtime when the root model calls the built-in create_sub_agent tool {name, input}; config.dynamic_sub_agents.enabled=true is the only spec switch (verified in @truefoundry/trueforge-core 0.188.0 dist/core/capabilities/builtins/DynamicSubAgents.js and agentSpec schema). This file is the delegation template: the root passes title/input_template as the create_sub_agent arguments. It is NOT registered anywhere and NOT a TrueForge spec field.",
+  "name": "Chaser",
+  "role": "Policy/approver triage: drafts chase messages + recommended resolution per exception. Never sends.",
+  "inputs": [
+    "Reconciler exception list JSON (root copies it verbatim into the create_sub_agent input; the sub-agent has no access to the parent conversation)",
+    "Approver directory content (root forwards whatever approver mapping it has, e.g. from the user message or a draft_reply result; the Chaser can also resolve approvers server-side via inbox.draft_reply by exception_type)"
+  ],
+  "tool_scope": "TrueForge copies the parent's full toolSets to dynamic sub-agents (same tools, no per-subagent scoping possible). The Chaser's no-send rule is enforced by instruction only; gated send tools, if called despite instructions, still pause for human approval in TrueForge.",
+  "allowed_tools_by_instruction": [
+    "inbox.draft_reply",
+    "inbox.list_threads"
+  ],
+  "forbidden_tools_by_instruction": [
+    "inbox.send_email",
+    "inbox.send_chase",
+    "erp.release_payment"
+  ],
+  "input_template": "Final reply must be ONLY a JSON array, no other text. Exceptions from Reconciler: <invoice_id + classification per non-clean invoice, copied from the Reconciler result>. Approvers: <exception_type -> name mapping>. You MUST call inbox.draft_reply (invoice_id, exception_type) for EACH exception before replying. Recommend hold unless evidence clearly supports approve-for-payment or return-to-vendor. Never call inbox.send_email, inbox.send_chase or erp.release_payment. Final JSON array objects have keys invoice_id, classification, approver, recommended_resolution, draft (draft is a STRING with the draft body text from draft_reply).",
+  "expected_output": "JSON array of drafts + recommended resolution per exception; no gated send tool called during triage",
+  "notes": [
+    "Keep the delegation input COMPACT: the root re-emits it as a tool argument and long arguments exceeded the provider headers timeout (repeated [Model Error] Headers Timeout on ~1500-char Chaser inputs).",
+    "Observed child behavior (qwen2.5:7b): with compact input it replies JSON immediately without calling draft_reply (drafts empty/fabricated); with larger input it sometimes drafts then attempts inbox.send_chase, which TrueForge correctly pauses for approval (full5). No-send is instruction-level only \u2014 dynamic sub-agents share the parent tool set, so the approval gate is the enforcement backstop.",
+    "Never spawn Chaser in parallel with Reconciler: root fabricated an exception list in full5 when both were spawned in one message."
+  ]
+}

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build deck/CodeRelay5_IRIS_skeleton.pptx from official template. Idempotent.
-Content strictly from .hackathon/plan.md + recon files; unknowns marked [TBD].
+Content strictly from .hackathon/plan.md, recon files, model-decision amendment
+(2026-12-09 cloud pivot), /tmp/opencode/cloudtest/report.md, docs/local-run-notes.md
+and mock-mcp/README.md; unknowns marked [TBD]. TASK-10 content update.
 """
 
 from pptx import Presentation
@@ -334,7 +336,7 @@ replace_body(
         [
             ("•  Demo example (synthetic, labelled as such):  ", {"bold": True}),
             (
-                "8 invoices · 6 POs · 500-row ledger in our fixture batch — the brief itself names “chasing approvals” as work nobody wants to do by hand.",
+                "8 invoices · 6 POs · 520-row ledger in our synthetic fixture batch — the brief itself names “chasing approvals” as work nobody wants to do by hand.",
                 {},
             ),
         ],
@@ -355,25 +357,25 @@ replace_body(
         [("Main features", {"bold": True, "color": CRIMSON})],
         [
             (
-                "•  3-way match + exception classification (Reconciler sub-agent)",
+                "•  3-way match + exception classification (Reconciler sub-agent) — cloud model verified 8/8 twice, incl. evidence",
                 {},
             )
         ],
         [
             (
-                "•  Approver resolved from directory; chase/resolution drafted — never auto-sent (Chaser sub-agent)",
+                "•  Sequential Reconciler→Chaser chaining with real data; approver resolved, chase drafted per exception — never auto-sent",
                 {},
             )
         ],
         [
             (
-                "•  Human approval gate before money moves or a vendor is emailed",
+                "•  Human Tool Approval gate before money moves or a vendor is emailed — verified BOTH Allow and Deny (deny → payment not executed, invoice unchanged)",
                 {},
             )
         ],
         [
             (
-                "•  Final report in <2 min: exceptions, evidence, actions taken/blocked, approval audit trail",
+                "•  Final report (target <2-min read): exceptions, evidence, actions taken/blocked, approval audit trail",
                 {},
             )
         ],
@@ -416,7 +418,13 @@ replace_body(
         ],
         [
             (
-                "•  Failure is designed-in and shown: injected ERP timeout → retry / fallback → flagged in the report (planned demo beat; claimed only once recorded in TASK-12 video).",
+                "•  Verified model accuracy where it counts: cloud Reconciler 8/8 twice incl. evidence (local qwen2.5:7b baseline 4/8 in the same cloud-test report) — not a category claim.",
+                {},
+            )
+        ],
+        [
+            (
+                "•  Failure is designed-in: ERP timeout → retry → fallback to goods-receipt sheet → flagged in report (as designed; live injection pending TASK-07 — not claimed as shown until recorded).",
                 {},
             )
         ],
@@ -430,7 +438,7 @@ replace_body(
     [
         [
             (
-                "Architecture:  Model  →  Tools / Skills (MCP)  →  TrueForge 0.188.0 layers  →  Interface (chat UI)",
+                "Architecture:  Model (cloud primary / local fallback)  →  Tools / Skills (MCP)  →  TrueForge 0.188.0 layers  →  Interface (chat UI)",
                 {"bold": True, "size": 15},
             )
         ],
@@ -446,22 +454,22 @@ for sh in s5.shapes:
 boxes = [
     (
         "MODEL",
-        "Local Ollama via TrueForge custom OpenAI-compatible provider — free, private (synthetic finance data stays on machine). Final model [TBD]. Fallback: free-tier cloud if local fails.",
+        "PRIMARY OpenRouter cloud nvidia/nemotron-3-ultra-550b-a55b:free via TrueForge custom provider (openrouter), free tier. FALLBACK Ollama qwen2.5:7b (ollama-local) — privacy/offline.",
         NAVY2,
     ),
     (
         "TOOLS / SKILLS · MCP",
-        "Mock ERP MCP · Mock inbox MCP · Goods-receipt sheet tool. Exa MCP = stretch (P1). Custom Skill: not claimed unless shipped.",
+        "Custom mock MCP over HTTP: mock ERP · mock inbox · goods-receipt sheet (localhost). Exa optional. Custom Skill: not claimed unless shipped.",
         NAVY2,
     ),
     (
         "TRUEFORGE 0.188.0",
-        "Root orchestration · Sub-agents (Reconciler, Chaser) · Tool-Approval gate · Context engineering / compaction.",
+        "Root orchestration · Sub-Agents Reconciler + Chaser via create_sub_agent, isolated contexts · Tool Approval (literal names) · Context Engineering / compaction.",
         MAROON,
     ),
     (
         "INTERFACE",
-        "Bundled TrueForge chat UI — visible plan, Allow/Deny buttons, final report. No custom UI / TS SDK in Round 1.",
+        "Bundled TrueForge chat UI — visible plan, Allow/Deny buttons (verified both), final report. No custom UI / TS SDK in Round 1.",
         NAVY2,
     ),
 ]
@@ -483,15 +491,15 @@ rows_data = [
     ),
     (
         "Database / data",
-        "No production DB in Round 1: synthetic fixtures committed (ERP JSON, inbox JSON, GR CSV). 100% synthetic · no API keys anywhere.",
+        "No production DB in Round 1: synthetic fixtures committed (8 invoices, 6 POs, 520-row ledger, GR CSV). 100% synthetic · no keys in repo.",
     ),
     (
         "AI / model — why",
-        "Local Ollama: free + private. Model [TBD: qwen3:8b vs qwen2.5:14b-instruct — pick by measured tool-calling fidelity]. Fallback free-tier cloud [TBD terms] if local fails Dec-10 gate.",
+        "Cloud primary justified by verified Reconciler 8/8 twice incl. evidence, sequential chaining, drafts per exception. Limit: free-tier latency — full sweep needs ~7 min (≥420s) + retry. Local fallback agent iris-payables-sentinel-local-fallback: privacy/offline.",
     ),
     (
         "Deploy",
-        "Localhost only in Round 1 · clean-clone setup target ≤10 commands [TBD — verified in TASK-15 drill, not claimed yet].",
+        "All localhost · ₹0 · pinned TrueForge 0.188.0. Build Dec 9–12; submission target Dec 12 21:00 IST. Clean-clone drill pending TASK-15 — not claimed yet.",
     ),
 ]
 gt = s5.shapes.add_table(
@@ -525,12 +533,12 @@ wf_steps = [
     ),
     (
         "3 · MATCH",
-        "Sub-agent A “Reconciler”: 3-way match → exceptions (qty / price / missing GR / duplicate); digests 500-row ledger dump in its own context",
+        "Sub-agent A “Reconciler” (create_sub_agent): 3-way match → exceptions (qty / price / missing GR / duplicate); digests 520-row ledger in its own context — verified 8/8 twice incl. evidence",
         NAVY2,
     ),
     (
         "4 · TRIAGE",
-        "Sub-agent B “Chaser”: policy classifies, resolves correct approver, DRAFTS chase (send is gated)",
+        "Sub-agent B “Chaser”: sequential Reconciler→Chaser chaining with real data; resolves approver, DRAFTS chase per exception (send is gated) — 6/6 drafts, correct approvers in cloud test",
         NAVY2,
     ),
     (
@@ -540,7 +548,7 @@ wf_steps = [
     ),
     (
         "6 · GATE",
-        "▶ TOOL APPROVAL PAUSE — human Allow/Deny in chat UI before any irreversible action",
+        "▶ TOOL APPROVAL PAUSE — human Allow/Deny in chat UI before any irreversible action; verified BOTH allow and deny (deny → payment not executed, invoice unchanged)",
         CRIMSON,
     ),
     (
@@ -572,10 +580,13 @@ rich_para(
     tb.text_frame,
     [
         (
-            "5+ steps · 7+ tool calls · 3 data sources  —  reads & drafts ungated; only irreversible actions pause at Step 6.  ",
+            "Trigger → plan → ingest → match → triage → resolve → approval gate → report · 5+ steps · 7+ tool calls · 3 data sources · reads & drafts ungated.  ",
             {"bold": True},
         ),
-        ("Gate the actions you can’t undo, and only those.", {"italic": True}),
+        (
+            "Cloud free-tier limit: full sweep needs ~7 min (≥420s) budget + smoke/retry.",
+            {"italic": True},
+        ),
     ],
     size=12.5,
     first=True,
@@ -588,28 +599,28 @@ cap_rows = [
     ("Capability", "Where it is used in this agent", "Why the agent fails without it"),
     (
         "01 · Tool Approval ★ compulsory",
-        "Step-6 gates: payment release + vendor email (literal tool names)",
-        "Agent auto-releases payment on a mismatched invoice and emails the vendor — no human ever sees it",
+        "Step-6 gates by literal tool name: erp.release_payment · inbox.send_email · inbox.send_chase — verified BOTH Allow and Deny (deny → payment not executed, invoice unchanged)",
+        "Without it the agent would pay mismatched invoices and email vendors unreviewed — no human ever sees it",
     ),
     (
         "02 · Sub-Agents",
-        "Reconciler (match) + Chaser (triage/draft), isolated contexts",
+        "Reconciler + Chaser via create_sub_agent, isolated contexts; sequential Reconciler→Chaser chaining verified with real data; failure isolation verified (root keeps plan)",
         "One context carries ledger + threads + plan → overflow; one failure kills the whole run, not one step",
     ),
     (
         "03 · MCP Tools & Skills",
-        "Custom MCP: mock ERP · mock inbox · goods-receipt sheet (+ Exa stretch)",
+        "Custom mock MCP over HTTP: mock ERP · mock inbox · goods-receipt sheet (localhost) — Exa optional",
         "No access to ERP / inbox / GR systems → the job is impossible, not merely degraded",
     ),
     (
         "04 · Context Engineering",
-        "~500-row ledger dump digested off root context + compaction",
+        "520-row ledger handled in Reconciler context — large-result offload / retry limit + compaction",
         "Large dump in root context → run state lost in compaction → garbled final report",
     ),
     (
-        "Stretch — NOT claimed",
-        "05 Memory (Zep free tier) · 06 Sandboxed Code (Daytona) · custom Skill",
-        "P2 stretch-or-not-included: shown as stretch only; never claimed unless wired in the running demo",
+        "05 Memory · 06 Sandbox — not claimed (stretch)",
+        "Memory (Zep) · Sandboxed Code Execution (Daytona) · custom Skill",
+        "not claimed (stretch): shown as stretch only; never claimed unless wired in the running demo",
     ),
 ]
 gt = cap.shapes.add_table(
@@ -656,7 +667,7 @@ tf.margin_right = Inches(0.18)
 tf.margin_top = Inches(0.08)
 para(
     tf,
-    "Gated irreversible actions (literal tool names in agent spec — not @write/@destructive labels):",
+    "Why Tool Approval is load-bearing — and the literal-name caveat:",
     size=12,
     bold=True,
     color=WHITE,
@@ -665,8 +676,8 @@ para(
 )
 para(
     tf,
-    "erp.release_payment   ·   inbox.send_email   ·   inbox.send_chase        —   reads (list_*/get_*) and drafts stay ungated.",
-    size=12.5,
+    "erp.release_payment · inbox.send_email · inbox.send_chase gated by literal name (not @write/@destructive — unlabeled tools would run unapproved). Reads & drafts ungated. Verified BOTH Allow and Deny.",
+    size=12,
     color=WHITE,
     space_after=0,
 )
@@ -676,18 +687,18 @@ ff = new_content_slide(prs, "SAFETY · FEASIBILITY", "FAILURE DRILL · FEASIBILI
 ff_rows = [
     ("Most likely failure", "What the agent does", "What it never does"),
     (
-        "ERP timeout (injected failure #1)",
-        "Retry → fall back to goods-receipt sheet source → flag the gap in the final report",
+        "ERP timeout — injected failure #1 (as designed; live injection pending TASK-07)",
+        "Retry → fallback to goods-receipt sheet/source → flagged in final report",
         "Release payment against an unverified PO",
     ),
     (
-        "Ambiguous exception / wrong approver",
-        "Hold that item · pause · escalate to the human · re-resolve approver from the directory",
+        "Wrong approver / ambiguous exception",
+        "Hold that item + escalate to the human · pause · re-resolve approver from the directory",
         "Send a chase to the wrong person or guess a resolution",
     ),
     (
-        "MCP / model tool-call failure (R1·R2)",
-        "Halt that step only — root keeps the plan · re-run single step or report actions as blocked",
+        "MCP / model failure",
+        "Halt that step only, keep plan (failure isolation verified for sub-agents: root keeps plan) · re-run single step or report blocked; free-tier latency needs ~7 min budget + retry",
         "Fail silently, or fall back to an ungated send/payment",
     ),
 ]
@@ -717,29 +728,33 @@ tf = tb.text_frame
 clear_tf(tf)
 feas = [
     (
-        "Feasibility — build-first:  ",
-        "Round 1 Dec 9→12: validate tool-calling first (M1) → core loop + 1 injected failure (M2) → deliverables/video (M3) → rehearsal & submit by 21:00 Dec 12 (M4).",
+        "Feasibility — build sequence Dec 9–12:  ",
+        "M1 foundation/tool-calling → M2 core loop + failure recovery → M3 deliverables/video → M4 rehearsal; submission target Dec 12 21:00 IST.",
     ),
     (
-        "Risks owned (R1–R4):  ",
-        "model tool-calling fidelity → Dec-10 fallback gate · MCP transport → HTTP wrapper from day 1 · weekly TrueForge breaks → pin 0.188.0 · approval-UI timing → rehearse ×3.",
+        "Cost & stack:  ",
+        "All localhost · ₹0 · TrueForge pinned 0.188.0 · 100% synthetic data · no keys in repo (OpenRouter key server-side only, via env var).",
     ),
     (
-        "Cost:  ",
-        "₹0 in Round 1 — local/free models, synthetic data, no keys committed, localhost only. Cloud-fallback terms [TBD].",
+        "Honest limits:  ",
+        "Free-tier latency — full sweep needs ~7 min (≥420s) budget + smoke/retry (one transient ETIMEDOUT in cloud test, no 429 observed). Synthetic data only: cloud path sends synthetic data to OpenRouter — no real data. Local Ollama qwen2.5:7b fallback kept for privacy/offline.",
     ),
     (
-        "30-hour Round 2 (Jan 15–17):  ",
-        "build/criteria [TBD — not published]. We promise only the proven P0 loop first; no Round-2 features claimed. No first-city / geo rollout needed for a local prototype.",
+        "Risks owned:  ",
+        "model fidelity → cloud primary verified 8/8 twice · MCP transport → HTTP mock from day 1 · weekly TrueForge breaks → pin 0.188.0 · approval timing → rehearse ×3.",
+    ),
+    (
+        "30-hour Round 2:  ",
+        "build/criteria [TBD — not published]. No Round-2 features claimed; promise only the proven P0 loop first.",
     ),
 ]
 for i, (a, b) in enumerate(feas):
     rich_para(
         tf,
         [(a, {"bold": True, "color": CRIMSON}), (b, {})],
-        size=12.5,
+        size=11.5,
         first=(i == 0),
-        space_after=5,
+        space_after=4,
     )
 
 # ---------------- Slide 9 (orig 6): Team ----------------
@@ -795,11 +810,20 @@ for i, s in enumerate(final, 1):
 # ---------------- Speaker notes: mapping (AC) ----------------
 MAP = (
     "Slide mapping — official template 01–05 + track-required content:\n"
-    "S1 Title/team/domain/track · S2=01 Problem · S3=02 Product idea · S4=Agent workflow (track) · "
-    "S5=03 Uniqueness · S6=04 Tech stack + Architecture (track) · S7=TrueForge capability map (track) · "
-    "S8=Failure drill + Feasibility (track) · S9=Team · S10=Reach out (remove before submission).\n"
-    "Sources: .hackathon/plan.md §1, §2.1–2.8, §4–5; recon competitor-research A1. "
-    "Skeleton only — no demo results/benchmarks claimed; [TBD] = fact not yet known/verified."
+    "S1 Title/team/domain/track · S2=01 Problem · S3=02 Product idea · S4=Agent workflow (track: trigger→plan→ingest→match→triage→resolve→approval gate→report) · "
+    "S5=03 Uniqueness · S6=04 Tech stack + Architecture (track) · S7=TrueForge capability map — exactly 4 P0 + Memory/Sandbox not claimed (stretch) · "
+    "S8=Failure drill (3 entries) + Feasibility (track) · S9=Team · S10=Reach out (instruction note on slide: remove before submission).\n"
+    "Verified evidence (TASK-10 update): .hackathon/decisions/model-decision.md incl. Amendment 2026-12-09 cloud pivot — primary OpenRouter "
+    "nvidia/nemotron-3-ultra-550b-a55b:free via TrueForge custom provider (openrouter), free tier, Reconciler 8/8 twice incl. evidence, sequential "
+    "Reconciler→Chaser chaining with real data, drafts per exception; local fallback Ollama qwen2.5:7b (ollama-local) as iris-payables-sentinel-local-fallback "
+    "(privacy/offline); /tmp/opencode/cloudtest/report.md (same results + ≥420s budget/retry, synthetic-data-only cloud condition); docs/local-run-notes.md; "
+    "mock-mcp/README.md (custom mock MCP over HTTP: ERP/inbox/GR sheet, 520-row ledger, literal-name gating; Exa optional). "
+    "Tool Approval gates erp.release_payment/inbox.send_email/inbox.send_chase by literal name — verified BOTH Allow and Deny (deny → payment not executed, invoice unchanged). "
+    "Failure drill: ERP timeout → retry → fallback to goods-receipt sheet → flagged in report AS DESIGNED, live injection pending TASK-07 (not claimed as shown). "
+    "Honest limits: free-tier latency (~7 min/≥420s full sweep + smoke/retry), synthetic data only (cloud sends synthetic data to OpenRouter; no real data, no keys in repo). "
+    "Feasibility: all localhost, ₹0, pinned TrueForge 0.188.0, build Dec 9–12, submission target Dec 12 21:00 IST. "
+    "[TBD] placeholders left deliberately: team email/phone/year, college, real-world frequency stat, Round-2 criteria — not fabricated. "
+    "No claim asserts a capability absent from the running demo; Memory/Sandbox marked not claimed (stretch)."
 )
 for s in final:
     set_notes(s, MAP, donor=orig[1])
@@ -810,11 +834,9 @@ set_notes(
 )
 
 prs.core_properties.title = (
-    "Code Relay 5.0 — Team IRIS: IRIS Payables Sentinel (skeleton)"
+    "Code Relay 5.0 — Team IRIS: IRIS Payables Sentinel (TASK-10 content)"
 )
 prs.core_properties.author = "Team IRIS"
-prs.core_properties.subject = (
-    "Round 1 skeleton deck from official template; content per .hackathon/plan.md"
-)
+prs.core_properties.subject = "Round 1 deck (10 slides) from official template; verified content per model-decision amendment 2026-12-09, cloud-test report, and mock-mcp/README.md"
 prs.save(OUT)
 print("saved", OUT, "slides:", len(prs.slides.__iter__.__self__._sldIdLst))

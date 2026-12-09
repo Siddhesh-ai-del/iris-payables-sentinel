@@ -1,0 +1,13 @@
+.eos/memory/session/
+
+# Local secrets and keys — never commit (TASK-11)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local tooling state (TASK-11)
+node_modules/
+.trueforge/
+local/

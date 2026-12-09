@@ -1,0 +1,59 @@
+[
+  {
+    "thread_id": "TH-201",
+    "related_invoice_id": "INV-1039",
+    "exception_type": "qty_mismatch",
+    "status": "resolved",
+    "subject": "Chase: qty mismatch on INV-1039 (PO-488)",
+    "messages": [
+      {
+        "from_email": "ap@company.example",
+        "to_email": "priya.nair@company.example",
+        "date": "2026-11-24T10:00:00Z",
+        "body": "Hi Priya, INV-1039 billed 140 units against PO-488 but goods-in recorded 125. Please confirm the correct received quantity so we can release or credit the difference."
+      },
+      {
+        "from_email": "priya.nair@company.example",
+        "to_email": "ap@company.example",
+        "date": "2026-11-25T11:40:00Z",
+        "body": "Confirmed: 125 units received, 15 short-shipped. Vendor will credit INV-1039. Holding payment until the credit note arrives."
+      }
+    ]
+  },
+  {
+    "thread_id": "TH-202",
+    "related_invoice_id": "INV-1040",
+    "exception_type": "missing_gr",
+    "status": "awaiting_reply",
+    "subject": "Chase: no goods receipt found for INV-1040 (PO-497)",
+    "messages": [
+      {
+        "from_email": "ap@company.example",
+        "to_email": "marta.kowalski@company.example",
+        "date": "2026-11-27T09:15:00Z",
+        "body": "Hi Marta, we have invoice INV-1040 against PO-497 but no goods receipt on file. Could goods-in confirm whether delivery happened? Invoice is 12 days old today."
+      }
+    ]
+  },
+  {
+    "thread_id": "TH-203",
+    "related_invoice_id": "INV-1038",
+    "exception_type": "price_variance",
+    "status": "under_review",
+    "subject": "Chase: unit price variance on INV-1038 (PO-486)",
+    "messages": [
+      {
+        "from_email": "ap@company.example",
+        "to_email": "daniel.osei@company.example",
+        "date": "2026-11-26T14:20:00Z",
+        "body": "Hi Daniel, INV-1038 bills USD 31.00/unit vs PO-486 at USD 30.00. Variance USD 50.00 total. Please advise whether to accept the uplift or request a corrected invoice."
+      },
+      {
+        "from_email": "daniel.osei@company.example",
+        "to_email": "ap@company.example",
+        "date": "2026-11-27T08:05:00Z",
+        "body": "Under review with procurement \u2014 holding payment on INV-1038 meanwhile. Will confirm by Friday."
+      }
+    ]
+  }
+]

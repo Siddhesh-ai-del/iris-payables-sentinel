@@ -1,0 +1,65 @@
+{
+  "approvers_by_exception_type": {
+    "qty_mismatch": {
+      "name": "Priya Nair",
+      "email": "priya.nair@company.example",
+      "role": "Procurement Manager",
+      "team": "procurement",
+      "typical_response_hours": 26
+    },
+    "price_variance": {
+      "name": "Daniel Osei",
+      "email": "daniel.osei@company.example",
+      "role": "Finance Controller",
+      "team": "finance",
+      "typical_response_hours": 18
+    },
+    "missing_gr": {
+      "name": "Marta Kowalski",
+      "email": "marta.kowalski@company.example",
+      "role": "Goods-In Lead",
+      "team": "warehouse",
+      "typical_response_hours": 30
+    },
+    "duplicate": {
+      "name": "Sarah Linden",
+      "email": "sarah.linden@company.example",
+      "role": "Head of Accounts Payable",
+      "team": "finance-ap",
+      "typical_response_hours": 12
+    }
+  },
+  "payment_release_approver": {
+    "name": "Sarah Linden",
+    "email": "sarah.linden@company.example",
+    "role": "Head of Accounts Payable",
+    "team": "finance-ap",
+    "typical_response_hours": 12
+  },
+  "vendor_contacts": {
+    "V-01": {
+      "billing_name": "Acme Billing",
+      "billing_email": "billing@acme-supplies.example"
+    },
+    "V-02": {
+      "billing_name": "Northwind Billing",
+      "billing_email": "billing@northwind-industrial.example"
+    },
+    "V-03": {
+      "billing_name": "Helios Billing",
+      "billing_email": "billing@helios-it.example"
+    },
+    "V-04": {
+      "billing_name": "Vertex Billing",
+      "billing_email": "billing@vertex-packaging.example"
+    },
+    "V-05": {
+      "billing_name": "Summit Billing",
+      "billing_email": "billing@summit-consulting.example"
+    },
+    "V-06": {
+      "billing_name": "Brightline Billing",
+      "billing_email": "billing@brightline-logistics.example"
+    }
+  }
+}

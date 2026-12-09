@@ -1,0 +1,6 @@
+gr_id,po_id,qty_received,received_date,receiver,condition
+GR-9001,PO-501,100,2026-11-28,warehouse.north,ok
+GR-9002,PO-502,100,2026-11-27,warehouse.north,ok
+GR-9003,PO-503,50,2026-11-29,it.stores,ok
+GR-9004,PO-505,200,2026-11-26,warehouse.south,ok
+GR-9005,PO-506,60,2026-11-30,warehouse.north,partial - 20 units short against PO qty 80

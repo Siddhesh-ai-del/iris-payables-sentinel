@@ -1,0 +1,15 @@
+{
+  "name": "iris-mock-mcp",
+  "version": "0.1.0",
+  "description": "Zero-dependency mock MCP-over-HTTP server (ERP/inbox/goods-receipt sheet) with synthetic fixtures for the IRIS Payables Sentinel TrueForge demo (TASK-02). No real side effects, no keys.",
+  "private": true,
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "probe": "node probe.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "po_id": "PO-501",
+    "vendor_id": "V-01",
+    "vendor_name": "Acme Office Supplies Ltd",
+    "description": "Office supplies \u2014 paper, toner, stationery (Q4)",
+    "qty_ordered": 100,
+    "unit_price": 12.0,
+    "amount_ordered": 1200.0,
+    "order_date": "2026-11-20",
+    "expected_delivery_date": "2026-11-30"
+  },
+  {
+    "po_id": "PO-502",
+    "vendor_id": "V-02",
+    "vendor_name": "Northwind Industrial",
+    "description": "Steel fasteners, assorted sizes",
+    "qty_ordered": 100,
+    "unit_price": 45.0,
+    "amount_ordered": 4500.0,
+    "order_date": "2026-11-18",
+    "expected_delivery_date": "2026-11-28"
+  },
+  {
+    "po_id": "PO-503",
+    "vendor_id": "V-03",
+    "vendor_name": "Helios IT Services",
+    "description": "Managed workstation licences (monthly)",
+    "qty_ordered": 50,
+    "unit_price": 30.0,
+    "amount_ordered": 1500.0,
+    "order_date": "2026-11-21",
+    "expected_delivery_date": "2026-12-01"
+  },
+  {
+    "po_id": "PO-504",
+    "vendor_id": "V-04",
+    "vendor_name": "Vertex Packaging",
+    "description": "Corrugated shipping boxes, bulk",
+    "qty_ordered": 300,
+    "unit_price": 4.25,
+    "amount_ordered": 1275.0,
+    "order_date": "2026-11-15",
+    "expected_delivery_date": "2026-11-29"
+  },
+  {
+    "po_id": "PO-505",
+    "vendor_id": "V-05",
+    "vendor_name": "Summit Consulting LLP",
+    "description": "Strategy consulting \u2014 discovery phase days",
+    "qty_ordered": 200,
+    "unit_price": 8.5,
+    "amount_ordered": 1700.0,
+    "order_date": "2026-11-10",
+    "expected_delivery_date": "2026-11-27"
+  },
+  {
+    "po_id": "PO-506",
+    "vendor_id": "V-06",
+    "vendor_name": "Brightline Logistics",
+    "description": "Freight surcharges \u2014 November routes",
+    "qty_ordered": 80,
+    "unit_price": 60.0,
+    "amount_ordered": 4800.0,
+    "order_date": "2026-11-19",
+    "expected_delivery_date": "2026-11-30"
+  }
+]

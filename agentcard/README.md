@@ -28,5 +28,10 @@ Optional explicit output: `python3 agentcard/build_agentcard.py <path.pdf>`.
 - Field 07: exactly 4 claimed capabilities; Memory (Zep) + Sandbox (Daytona)
   are NOT claimed (stretch).
 - Field 10: no long-term memory carried between runs.
-- Field 12 #1: ERP-timeout failure is *designed*; live injection pending TASK-07.
+- Field 08: DENY blocked release (invoice unchanged, verified on cloud);
+  ALLOW released on the local-fallback agent; cloud ALLOW run pending quota
+  (TASK-07 attempt 2 pause was denied by a probe bug; attempt 3 hit the
+  OpenRouter daily 429 before the release step).
+- Field 12 #1: ERP-timeout injection verified live (TASK-07 attempt 2:
+  retries, goods-receipt fallback, flagged in report; run 197.6s, 8/8).
 - Header COLLEGE is `[TBD]` (same placeholder as the deck) — fill before submitting.

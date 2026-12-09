@@ -164,9 +164,9 @@ FIELDS = {
         "<b>erp.release_payment</b> - Step 6, before any payment state "
         "change (clean invoices only).<br/>"
         "<b>inbox.send_email</b> - Step 6, per-message Allow before sending.<br/>"
-        "<b>inbox.send_chase</b> - Step 6, batched Allow before chasing the "
-        "approver. Reads and drafts (draft_reply) ungated. Deny verified: "
-        "not executed, invoice unchanged.",
+        "<b>inbox.send_chase</b> - Step 6, batched Allow before chasing "
+        "approver. Reads/drafts ungated. DENY blocked release (invoice "
+        "unchanged); ALLOW released (local fallback); cloud ALLOW pending quota.",
     ),
     "09": (
         "Sub-agents and their roles",
@@ -193,9 +193,9 @@ FIELDS = {
     ),
     "12": (
         "Top 3 failure modes and the agent's response",
-        "1. <b>ERP timeout</b> (designed; live injection pending) - retry, "
-        "fall back to goods-receipt sheet, flag in report; never release "
-        "against an unverified PO.<br/>"
+        "1. <b>ERP timeout</b> - ERP-timeout injection verified live: "
+        "retries, goods-receipt fallback, flagged in report "
+        "(run 197.6s, 8/8); never release against an unverified PO.<br/>"
         "2. <b>Wrong approver / ambiguous exception</b> - hold that item, "
         "pause and escalate to the human, re-resolve approver from the "
         "directory; never chase the wrong person.<br/>"

@@ -31,6 +31,13 @@
  *
  * Gated tools mutate IN-MEMORY state only; fixtures on disk never change.
  * All data is synthetic. No keys, no network egress.
+ *
+ * Failure injection (TASK-07): with env MOCK_FAIL=erp_timeout, the FIRST
+ * erp.get_purchase_order call per po_id (or per list-all call) fails once
+ * with a timeout-style tool error after a short delay, so an agent can
+ * retry and recover; later calls for the same po_id behave normally.
+ * Each injected failure logs `[INJECT] erp_timeout invoice=...` to stderr.
+ * Unset MOCK_FAIL = normal behaviour (control mode).
  */
 "use strict";
 
@@ -95,6 +102,35 @@ function toolError(message) {
   return { __toolError: message };
 }
 
+// TASK-07 failure injection: fail the first erp.get_purchase_order per
+// po_id (key "__list__" for a list-all call) exactly once per process.
+const MOCK_FAIL = process.env.MOCK_FAIL || "";
+const injectedPoKeys = new Set();
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function maybeInjectErpTimeout(args = {}) {
+  if (MOCK_FAIL !== "erp_timeout") return null;
+  const poId = args.po_id || null;
+  const key = poId || "__list__";
+  if (injectedPoKeys.has(key)) return null;
+  injectedPoKeys.add(key);
+  const inv = poId ? findInvoiceByPo(poId) : null;
+  const invoiceLabel = inv ? inv.invoice_id : poId || "ALL";
+  await sleep(750);
+  console.error(
+    `[INJECT] erp_timeout invoice=${invoiceLabel} po_id=${poId || "(list-all)"} attempt=1`
+  );
+  return toolError(
+    `ERP timeout: erp.get_purchase_order timed out (injected MOCK_FAIL=erp_timeout, ` +
+      `invoice=${invoiceLabel}, po_id=${poId || "(list-all)"}). ` +
+      `Retry the same call once; if a PO lookup still fails, fall back to ` +
+      `sheet.get_goods_receipts and the inbox invoice copies.`
+  );
+}
+function findInvoiceByPo(poId) {
+  return state.invoices.find((i) => i.po_id === poId) || null;
+}
+
 const TOOLS = {
   "erp.get_purchase_order": {
     server: "erp",
@@ -102,7 +138,9 @@ const TOOLS = {
       "Get a mock ERP purchase order by po_id (e.g. PO-501), or list POs filtered by vendor_id. Omit both to list all purchase orders.",
     readOnly: true,
     schema: { type: "object", properties: { po_id: str, vendor_id: str } },
-    handler({ po_id, vendor_id } = {}) {
+    async handler({ po_id, vendor_id } = {}) {
+      const injected = await maybeInjectErpTimeout({ po_id, vendor_id });
+      if (injected) return injected;
       if (po_id) {
         const po = state.purchaseOrders.find((p) => p.po_id === po_id);
         return po || toolError(`purchase order not found: ${po_id}`);
@@ -345,7 +383,7 @@ function rpcError(id, code, message) {
   return { jsonrpc: "2.0", id: id ?? null, error: { code, message } };
 }
 
-function handleMessage(mount, msg) {
+async function handleMessage(mount, msg) {
   if (!msg || typeof msg !== "object" || Array.isArray(msg)) return null;
   const isNotification = msg.id === undefined;
   const { method, params } = msg;
@@ -377,7 +415,7 @@ function handleMessage(mount, msg) {
       if (!canonical) {
         return { response: rpcError(msg.id, -32602, `unknown tool: ${rawName}`) };
       }
-      const out = TOOLS[canonical].handler(params.arguments || {});
+      const out = await TOOLS[canonical].handler(params.arguments || {});
       if (out && out.__toolError) {
         return {
           response: rpcResult(msg.id, {
@@ -404,12 +442,12 @@ function handleMessage(mount, msg) {
   }
 }
 
-function handlePayload(mount, payload) {
+async function handlePayload(mount, payload) {
   const messages = Array.isArray(payload) ? payload : [payload];
   const responses = [];
   let sessionId = null;
   for (const msg of messages) {
-    const handled = handleMessage(mount, msg);
+    const handled = await handleMessage(mount, msg);
     if (handled && handled.sessionId) sessionId = handled.sessionId;
     if (handled && handled.response) responses.push(handled.response);
   }
@@ -459,11 +497,11 @@ function handleSseConnect(req, res, mount) {
   req.on("close", () => sseStreams.delete(sessionId));
 }
 
-function handleSseMessage(url, payload) {
+async function handleSseMessage(url, payload) {
   const sessionId = url.searchParams.get("sessionId");
   const stream = sseStreams.get(sessionId);
   if (!stream) return 404;
-  const { responses } = handlePayload(stream.mount, payload);
+  const { responses } = await handlePayload(stream.mount, payload);
   for (const r of responses) stream.send(r);
   return 202;
 }
@@ -520,7 +558,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "POST" && pathname === "/messages") {
       const payload = JSON.parse((await readBody(req)) || "null");
-      const status = handleSseMessage(url, payload);
+      const status = await handleSseMessage(url, payload);
       return sendJson(res, status === 202 ? 202 : 404, status === 202 ? {} : { error: "unknown sessionId" });
     }
 
@@ -551,7 +589,7 @@ const server = http.createServer(async (req, res) => {
     } catch {
       return sendJson(res, 400, rpcError(null, -32700, "parse error: invalid JSON"));
     }
-    const { responses, sessionId, wasBatch } = handlePayload(mount, payload);
+    const { responses, sessionId, wasBatch } = await handlePayload(mount, payload);
     const headers = {};
     if (sessionId) headers["mcp-session-id"] = sessionId;
     else if (req.headers["mcp-session-id"]) headers["mcp-session-id"] = String(req.headers["mcp-session-id"]);
@@ -572,4 +610,7 @@ server.listen(PORT, HOST, () => {
   console.log(`mock-mcp listening on http://localhost:${PORT}/mcp`);
   console.log("  combined (dotted): POST /mcp | erp: /mcp/erp | inbox: /mcp/inbox | sheet: /mcp/sheet");
   console.log(`  fixtures: ${state.invoices.length} invoices, ${state.purchaseOrders.length} POs, ${state.ledger.length} ledger rows, ${state.goodsReceipts.length} GR rows`);
+  if (MOCK_FAIL === "erp_timeout") {
+    console.error("[INJECT] erp_timeout armed: first erp.get_purchase_order per po_id fails once");
+  }
 });

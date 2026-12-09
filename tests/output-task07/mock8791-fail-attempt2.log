@@ -1,0 +1,10 @@
+mock-mcp listening on http://localhost:8791/mcp
+  combined (dotted): POST /mcp | erp: /mcp/erp | inbox: /mcp/inbox | sheet: /mcp/sheet
+  fixtures: 8 invoices, 6 POs, 520 ledger rows, 5 GR rows
+[INJECT] erp_timeout armed: first erp.get_purchase_order per po_id fails once
+[INJECT] erp_timeout invoice=INV-1042 po_id=PO-502 attempt=1
+[INJECT] erp_timeout invoice=INV-1041 po_id=PO-501 attempt=1
+[INJECT] erp_timeout invoice=INV-1044 po_id=PO-504 attempt=1
+[INJECT] erp_timeout invoice=INV-1043 po_id=PO-503 attempt=1
+[INJECT] erp_timeout invoice=INV-1045 po_id=PO-505 attempt=1
+[INJECT] erp_timeout invoice=INV-1046 po_id=PO-506 attempt=1

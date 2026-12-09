@@ -25,7 +25,7 @@ Burns down risk R1 (tool-calling fidelity — research Unknown #1) as the first 
 - `docs/local-run-notes.md` — exact start commands, provider config, observed behavior
 
 ## Acceptance criteria
-- [ ] No `@truefoundry/trueforge@latest` anywhere in repo docs/scripts
+- [ ] No floating version tag (`@latest`/`@next`); only `@truefoundry/trueforge@0.188.0` pinned
 - [x] Chat UI answers HTTP 200 on `http://localhost:8790`
 - [x] Model reachable via `http://localhost:11434/v1` and listed by Ollama
 - [x] ≥1 recorded chat turn with a successful MCP tool call + correct derived answer
@@ -36,7 +36,7 @@ Burns down risk R1 (tool-calling fidelity — research Unknown #1) as the first 
 ```
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8790/          # expect 200
 curl -s http://localhost:11434/v1/models | grep -o '"name":"[^"]*"'       # expect chosen model (qwen2.5:7b)
-grep -rn "@truefoundry/trueforge@latest" . --exclude-dir=.git            # expect no matches (exit 1)
+grep -rnE "@truefoundry/trueforge@(latest|next|beta)" . --exclude-dir=.git   # expect no match (1); @0.188.0 pinned OK
 test -f .hackathon/decisions/model-decision.md                            # exit 0
 ```
 

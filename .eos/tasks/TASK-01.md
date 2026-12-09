@@ -73,3 +73,17 @@ Unresolved / handoffs (non-blocking): (1) Exa MCP blocked by the running server'
 owner must restart TrueForge with the allowlist extended to use Exa; localhost demo path unaffected.
 (2) Approval-pause, multi-tool, sub-agent and large-ledger behaviour unvalidated here (TASK-03/05/09).
 (3) Test MCP registrations deleted, provider registration left in place; TrueForge/model/mock servers left running.
+
+## Amendment 2026-12-09 — cloud pivot (append-only)
+
+The original TASK-01 validated the local path (`qwen2.5:7b` via
+`ollama-local/qwen25-7b`, first-try tool-calling PASS; evidence and checked
+boxes above retained unchanged). After later multi-step/sub-agent testing on
+the cloud model (evidence: `/tmp/opencode/cloudtest/report.md`; Reconciler
+8/8 twice, chaining and approval-deny verified on the cloud model), the user
+approved (R08) switching the live `iris-payables-sentinel` primary model to
+`openrouter/nemotron-3-ultra-free`, keeping `ollama-local/qwen25-7b` as the
+local fallback agent (`iris-payables-sentinel-local-fallback`). Full rationale,
+evidence, and conditions: `.hackathon/decisions/model-decision.md`,
+section "Amendment 2026-12-09 — Cloud pivot". No checked box above was
+rewritten by this amendment.

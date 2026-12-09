@@ -105,3 +105,68 @@ models.md/provider specifics for that path are unverified against TrueForge toda
 
 ## Decision gate
 Written 2026-12-09, before Dec 10 12:00 IST: **local path passes** → no fallback switch.
+
+## Amendment 2026-12-09 — Cloud pivot
+
+> Append-only amendment (user-approved, R08). The original decision above
+> ("LOCAL PASS — keep qwen2.5:7b; do NOT switch to cloud fallback") is retained
+> unchanged as the TASK-01 history; this section records the later pivot after
+> cloud testing and supersedes it for the live demo agent only.
+
+**Amended decision:** `openrouter/nemotron-3-ultra-free` (OpenRouter
+`nvidia/nemotron-3-ultra-550b-a55b:free`, provider `openrouter` registered
+server-side with `base_url https://openrouter.ai/api/v1`; key held only in the
+TrueForge server config, redacted in API responses, never in this repo) is the
+primary model for the live `iris-payables-sentinel` agent.
+`ollama-local/qwen25-7b` is retained as the local fallback agent
+(`iris-payables-sentinel-local-fallback`), and the earlier cloud test copy
+`iris-payables-sentinel-cloud` is left untouched.
+
+**Evidence** (from `/tmp/opencode/cloudtest/report.md`, 2026-12-09 cloud test;
+all demo data synthetic):
+
+- **Reconciler accuracy 8/8, twice.** P1 and P2 both produced strict-JSON
+  Reconciler output matching `fixtures/expected/exceptions.json` on all 8
+  invoices (classifications and evidence), vs the local baselines recorded for
+  the same workload: `qwen2.5:7b` 4/8 and `qwen3:8b` 0/8 strict. The small
+  local (7-8B) models available on this hardware did not reach the required
+  multi-step/tool fidelity; the cloud model did.
+- **Chaining PARTIAL → conditions.** P2 proved sequential (not parallel)
+  Reconciler→Chaser chaining with the real Reconciler JSON (3093 chars) passed
+  to Chaser, 6/6 `inbox.draft_reply` calls with correct approvers, and zero
+  ungated sends/releases. Overall P1/P2 verdicts were PARTIAL only because of
+  root-agent completion on the free tier within the test's 300s cap (see
+  latency), not because of model reasoning.
+- **Approval deny PASS.** P3: `erp.release_payment` paused for approval, a
+  harness DENY returned "payment was denied — not executed", no
+  `released_mock` anywhere, and INV-1041 remained `pending` in the mock.
+  P4/P4b: ungated reads and `inbox.draft_reply` completed with no pause.
+- **Latency.** Short turns 10-12s; root plan calls 41-48s; Reconciler
+  generation 48s (P1) and 105s (P2, free-endpoint queueing); P2 children were
+  done at ~261s but the root final report had not arrived within the 300s cap.
+  P1 died 1.0s after Reconciler `thread.done` with a transient
+  `[Model Error] Cannot connect to API:` / `ETIMEDOUT` to openrouter.ai; an
+  immediate direct retry returned HTTP 200.
+- **Rate limits.** No HTTP 429 observed anywhere in the cloud test (direct
+  smoke x3 and TrueForge log); one transient `ETIMEDOUT`. Free-tier caps and
+  queueing remain a real risk despite none binding in that test.
+
+**Conditions for the cloud primary:**
+
+- Allow a demo budget of at least 420s for a single-turn full sweep on the
+  free tier (or use a two-turn flow presenting the completed sub-agent
+  transcripts), plus a pre-demo smoke check / retry; if the free endpoint is
+  unavailable, fall back to the local agent below rather than debugging live.
+- Synthetic data only: prompts and tool results leave the machine to
+  OpenRouter/upstream on the cloud path, which is acceptable only because all
+  demo fixtures are synthetic. Never point this agent at real AP data.
+- Key handling: the OpenRouter key is supplied via the
+  `OPENROUTER_API_KEY` environment variable at registration time
+  (`agent/register-openrouter.sh`), stored only in the TrueForge server-side
+  provider config (redacted in responses), and never committed to this repo.
+- **Updated escalation order: cloud (free nemotron, primary) → local
+  (`ollama-local/qwen25-7b`, fallback agent) → cloud paid** if the free tier
+  is unavailable or insufficient. The secondary registered model
+  `openrouter/gemma-4-31b-free` (`google/gemma-4-31b-it:free`) was registered
+  but deliberately not exercised in the cloud test, so it is `[UNVERIFIED]`
+  as a drop-in and needs its own smoke run before being relied on.

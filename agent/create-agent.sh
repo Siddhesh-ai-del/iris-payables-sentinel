@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 # Register the combined mock MCP server and the iris-payables-sentinel agent
 # in a running TrueForge (pinned 0.188.0). Idempotent: an existing agent is
-# updated with PUT. No keys anywhere (localhost mock MCP + keyless Ollama).
+# updated with PUT. No keys in this script (localhost mock MCP; the cloud
+# model key lives only in the TrueForge server-side provider config).
 #
-# Prereqs: TrueForge on :8790 with provider ollama-local/qwen25-7b registered
-# (see docs/local-run-notes.md), mock MCP on :8791, python3 for JSON reshaping.
+# NOTE: provider `openrouter` must be registered first
+# (`agent/register-openrouter.sh`, run it before this script) so that
+# openrouter/nemotron-3-ultra-free exists. The model name is read from
+# iris-payables-sentinel.json (SPEC below); no model is hardcoded here.
+#
+# Prereqs: TrueForge on :8790 with provider openrouter/nemotron-3-ultra-free
+# registered, mock MCP on :8791, python3 for JSON reshaping. (The optional
+# local fallback agent, iris-payables-sentinel-local-fallback, uses
+# ollama-local/qwen25-7b instead; see README local fallback notes.)
 set -euo pipefail
 
 TF="${TRUEFORGE_URL:-http://localhost:8790}"

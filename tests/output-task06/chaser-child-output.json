@@ -1,0 +1,44 @@
+[
+  {
+    "invoice_id": "INV-1042",
+    "classification": "qty_mismatch",
+    "approver": "Priya Nair",
+    "recommended_resolution": "hold",
+    "draft": "Hello Priya,\n\nInvoice INV-1042 (Northwind Industrial) cannot be paid as billed:\n- PO PO-502: ordered 100 units at USD 45\n- Invoiced: 120 units at USD 45 (USD 5400)\n- Goods receipt: GR-9002\n- Exception type: qty_mismatch\n\nPlease confirm the correct resolution (accept / credit / correct invoice) so we can release or return this invoice. Tone: polite.\n\nAccounts Payable (mock)"
+  },
+  {
+    "invoice_id": "INV-1043",
+    "classification": "price_variance",
+    "approver": "Daniel Osei",
+    "recommended_resolution": "hold",
+    "draft": "Hello Daniel,\n\nInvoice INV-1043 (Helios IT Services) cannot be paid as billed:\n- PO PO-503: ordered 50 units at USD 30\n- Invoiced: 50 units at USD 32 (USD 1600)\n- Goods receipt: GR-9003\n- Exception type: price_variance\n\nPlease confirm the correct resolution (accept / credit / correct invoice) so we can release or return this invoice. Tone: polite.\n\nAccounts Payable (mock)"
+  },
+  {
+    "invoice_id": "INV-1044",
+    "classification": "missing_gr",
+    "approver": "Marta Kowalski",
+    "recommended_resolution": "hold",
+    "draft": "Hello Marta,\n\nInvoice INV-1044 (Vertex Packaging) cannot be paid as billed:\n- PO PO-504: ordered 300 units at USD 4.25\n- Invoiced: 300 units at USD 4.25 (USD 1275)\n- Goods receipt: none on file\n- Exception type: missing_gr\n\nPlease confirm the correct resolution (accept / credit / correct invoice) so we can release or return this invoice. Tone: polite.\n\nAccounts Payable (mock)"
+  },
+  {
+    "invoice_id": "INV-1046",
+    "classification": "qty_mismatch",
+    "approver": "Priya Nair",
+    "recommended_resolution": "hold",
+    "draft": "Hello Priya,\n\nInvoice INV-1046 (Brightline Logistics) cannot be paid as billed:\n- PO PO-506: ordered 80 units at USD 60\n- Invoiced: 80 units at USD 60 (USD 4800)\n- Goods receipt: GR-9005\n- Exception type: qty_mismatch\n\nPlease confirm the correct resolution (accept / credit / correct invoice) so we can release or return this invoice. Tone: polite.\n\nAccounts Payable (mock)"
+  },
+  {
+    "invoice_id": "INV-1047",
+    "classification": "duplicate",
+    "approver": "Sarah Linden",
+    "recommended_resolution": "hold",
+    "draft": "Hello Sarah,\n\nInvoice INV-1047 (Acme Office Supplies Ltd) cannot be paid as billed:\n- PO PO-501: ordered 100 units at USD 12\n- Invoiced: 100 units at USD 12 (USD 1200)\n- Goods receipt: GR-9001\n- Exception type: duplicate\n\nPlease confirm the correct resolution (accept / credit / correct invoice) so we can release or return this invoice. Tone: polite.\n\nAccounts Payable (mock)"
+  },
+  {
+    "invoice_id": "INV-1048",
+    "classification": "missing_gr",
+    "approver": "Marta Kowalski",
+    "recommended_resolution": "hold",
+    "draft": "Hello Marta,\n\nInvoice INV-1048 (Vertex Packaging) cannot be paid as billed:\n- PO PO-504: ordered 300 units at USD 4.25\n- Invoiced: 300 units at USD 4.25 (USD 1275)\n- Goods receipt: none on file\n- Exception type: missing_gr\n\nPlease confirm the correct resolution (accept / credit / correct invoice) so we can release or return this invoice. Tone: polite.\n\nAccounts Payable (mock)"
+  }
+]

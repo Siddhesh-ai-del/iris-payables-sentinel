@@ -1,0 +1,114 @@
+[
+  {
+    "invoice_id": "INV-1041",
+    "po_id": "PO-501",
+    "classification": "clean",
+    "evidence": {
+      "qty_invoiced": 100,
+      "qty_ordered": 100,
+      "qty_received": 100,
+      "unit_price_invoiced": 12,
+      "unit_price_ordered": 12,
+      "goods_receipt_id": "GR-9001",
+      "amount_invoiced": 1200
+    }
+  },
+  {
+    "invoice_id": "INV-1042",
+    "po_id": "PO-502",
+    "classification": "qty_mismatch",
+    "evidence": {
+      "qty_invoiced": 120,
+      "qty_ordered": 100,
+      "qty_received": 100,
+      "unit_price_invoiced": 45,
+      "unit_price_ordered": 45,
+      "goods_receipt_id": "GR-9002",
+      "amount_invoiced": 5400
+    }
+  },
+  {
+    "invoice_id": "INV-1043",
+    "po_id": "PO-503",
+    "classification": "price_variance",
+    "evidence": {
+      "qty_invoiced": 50,
+      "qty_ordered": 50,
+      "qty_received": 50,
+      "unit_price_invoiced": 32,
+      "unit_price_ordered": 30,
+      "goods_receipt_id": "GR-9003",
+      "amount_invoiced": 1600
+    }
+  },
+  {
+    "invoice_id": "INV-1044",
+    "po_id": "PO-504",
+    "classification": "missing_gr",
+    "evidence": {
+      "qty_invoiced": 300,
+      "qty_ordered": 300,
+      "qty_received": null,
+      "unit_price_invoiced": 4.25,
+      "unit_price_ordered": 4.25,
+      "goods_receipt_id": null,
+      "amount_invoiced": 1275
+    }
+  },
+  {
+    "invoice_id": "INV-1045",
+    "po_id": "PO-505",
+    "classification": "clean",
+    "evidence": {
+      "qty_invoiced": 200,
+      "qty_ordered": 200,
+      "qty_received": 200,
+      "unit_price_invoiced": 8.5,
+      "unit_price_ordered": 8.5,
+      "goods_receipt_id": "GR-9004",
+      "amount_invoiced": 1700
+    }
+  },
+  {
+    "invoice_id": "INV-1046",
+    "po_id": "PO-506",
+    "classification": "qty_mismatch",
+    "evidence": {
+      "qty_invoiced": 80,
+      "qty_ordered": 80,
+      "qty_received": 60,
+      "unit_price_invoiced": 60,
+      "unit_price_ordered": 60,
+      "goods_receipt_id": "GR-9005",
+      "amount_invoiced": 4800
+    }
+  },
+  {
+    "invoice_id": "INV-1047",
+    "po_id": "PO-501",
+    "classification": "duplicate",
+    "evidence": {
+      "qty_invoiced": 100,
+      "qty_ordered": 100,
+      "qty_received": 100,
+      "unit_price_invoiced": 12,
+      "unit_price_ordered": 12,
+      "goods_receipt_id": "GR-9001",
+      "amount_invoiced": 1200
+    }
+  },
+  {
+    "invoice_id": "INV-1048",
+    "po_id": "PO-504",
+    "classification": "missing_gr",
+    "evidence": {
+      "qty_invoiced": 300,
+      "qty_ordered": 300,
+      "qty_received": null,
+      "unit_price_invoiced": 4.25,
+      "unit_price_ordered": 4.25,
+      "goods_receipt_id": null,
+      "amount_invoiced": 1275
+    }
+  }
+]

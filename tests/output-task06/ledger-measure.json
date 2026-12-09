@@ -1,0 +1,23 @@
+{
+  "measured_at_unix": 1796819031,
+  "direct_mcp": "POST http://127.0.0.1:8791/mcp/erp tools/call get_ledger_dump",
+  "results": {
+    "full_no_args": {
+      "args": {},
+      "http_bytes": 341634,
+      "total_rows": 520,
+      "returned": 520,
+      "offset": 0
+    },
+    "limit5_offset0": {
+      "args": {
+        "limit": 5,
+        "offset": 0
+      },
+      "http_bytes": 3531,
+      "total_rows": 520,
+      "returned": 5,
+      "offset": 0
+    }
+  }
+}

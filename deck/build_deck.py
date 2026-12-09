@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build deck/CodeRelay5_IRIS_skeleton.pptx from official template. Idempotent.
-Copy follows the liked narrative (/tmp/opencode/deckcmp/liked.txt) in complete
-plain sentences, with the approved fact updates only: cloud model primary,
-local fallback, verified approval gate, verified ERP-timeout drill.
+Exactly 7 slides (official template limit). Copy follows the liked narrative
+(/tmp/opencode/deckcmp/liked.txt) in complete plain sentences, with the
+approved fact updates only: cloud model primary, local fallback, verified
+approval gate, verified ERP-timeout drill. REACH OUT slide is dropped.
 """
 
 from pptx import Presentation
@@ -130,13 +131,19 @@ def slide_number(slide, n):
     )
 
 
-def replace_body(slide, lines, size=15):
+def replace_body(slide, lines, size=15, space_after=9):
     """Replace the 'Slide guidance (replace)' textbox contents."""
     for sh in slide.shapes:
         if sh.name == "Slide guidance (replace)":
             clear_tf(sh.text_frame)
             for i, segs in enumerate(lines):
-                rich_para(sh.text_frame, segs, size=size, first=(i == 0), space_after=9)
+                rich_para(
+                    sh.text_frame,
+                    segs,
+                    size=size,
+                    first=(i == 0),
+                    space_after=space_after,
+                )
             return sh
     raise RuntimeError("guidance shape not found")
 
@@ -351,17 +358,16 @@ replace_body(
     size=15,
 )
 
-# ---------------- Slide 3 (02): Product idea ----------------
-replace_body(
+# ---------------- Slide 3 (02): Product idea + compact workflow ----------------
+s3body = replace_body(
     orig[2],
     [
         [
             (
                 "IRIS Payables Sentinel reconciles invoices. It finds the correct approver. It stops for human approval before payment.",
-                {"bold": True, "size": 16},
+                {"bold": True, "size": 13.5},
             )
         ],
-        [("Main features", {"bold": True, "color": CRIMSON})],
         [
             (
                 "•  The Reconciler sub-agent runs the 3-way match on invoice, purchase order, and goods receipt. It flags price variance, quantity mismatch, a missing receipt, and a duplicate invoice. It classifies each exception.",
@@ -386,51 +392,133 @@ replace_body(
                 {},
             )
         ],
-        [("How a user runs it", {"bold": True, "color": CRIMSON})],
+    ],
+    size=12,
+    space_after=4,
+)
+s3body.top = Inches(2.32)
+s3body.height = Inches(2.05)
+# Compact 2-row workflow chain (snake): TRIGGER -> PLAN -> INGEST -> MATCH,
+# then TRIAGE -> RESOLVE -> GATE (Step 6) -> REPORT, 2-4 word captions.
+s3_steps = [
+    ("TRIGGER", "Clerk requests sweep", NAVY2),
+    ("STEP 1 · PLAN", "Visible plan written", NAVY2),
+    ("STEP 2 · INGEST", "Inbox ERP sheet loaded", NAVY2),
+    ("STEP 3 · MATCH", "3-way match flagged", NAVY2),
+    ("STEP 4 · TRIAGE", "Approver found draft ready", NAVY2),
+    ("STEP 5 · RESOLVE", "Decision proposed evidence attached", NAVY2),
+    ("STEP 6 · GATE", "Human Allow or Deny", CRIMSON),
+    ("STEP 7 · REPORT", "Audit trail delivered", MAROON),
+]
+s3_pos = [
+    (0.6, 4.50),
+    (3.83, 4.50),
+    (7.06, 4.50),
+    (10.29, 4.50),
+    (10.29, 5.46),
+    (7.06, 5.46),
+    (3.83, 5.46),
+    (0.6, 5.46),
+]
+for (t, b, fill), (bx, by) in zip(s3_steps, s3_pos):
+    add_box(orig[2], bx, by, 2.95, 0.78, t, b, fill=fill, title_size=11, body_size=9.5)
+for ax in (3.58, 6.81, 10.04):
+    add_arrow(orig[2], ax, 4.79, 0.22, 0.2)
+add_arrow(orig[2], 11.62, 5.28, 0.26, 0.18, shape=MSO_SHAPE.DOWN_ARROW)
+for ax in (10.04, 6.81, 3.58):
+    add_arrow(orig[2], ax, 5.75, 0.22, 0.2, shape=MSO_SHAPE.LEFT_ARROW)
+s3foot = orig[2].shapes.add_textbox(
+    Inches(0.6), Inches(6.32), Inches(12.13), Inches(0.3)
+)
+rich_para(
+    s3foot.text_frame,
+    [
+        (
+            "Reads and drafts run ungated; only irreversible actions pause at Step 6.",
+            {"bold": True, "color": CRIMSON},
+        )
+    ],
+    size=10.5,
+    first=True,
+    align=PP_ALIGN.CENTER,
+)
+
+# ---------------- Slide 4 (03): Uniqueness (condensed) + capability map ----------------
+s4body = replace_body(
+    orig[3],
+    [
         [
             (
-                "1. The clerk requests a sweep of today’s AP exceptions. 2. The agent plans and loads three sources. 3. The agent matches and triages. 4. The user selects Allow or Deny. 5. The user reads the report. The next slide shows the diagram.",
+                "•  What already exists and falls short.  ",
+                {"bold": True, "color": CRIMSON},
+            ),
+            (
+                "Commercial and open-source products already do each starter job well. None of the four starter agents owns finance approvals. Neither a generic agent nor an ERP joins inbox, ERP, and sheet evidence into one gated payment decision or chases an exception to a controlled payment.",
+                {},
+            ),
+        ],
+        [
+            ("•  What we do differently.  ", {"bold": True, "color": CRIMSON}),
+            (
+                "IRIS does one specific job: AP exception chasing. It joins inbox, ERP, and sheet evidence. Releasing payment cannot undo the action, so Tool Approval is load-bearing and the agent cannot finish without a human Allow. The audit trail proves which evidence supports the payment.",
                 {},
             ),
         ],
     ],
-    size=14.5,
+    size=12.5,
+    space_after=6,
 )
-
-# ---------------- Slide 4 (03): Uniqueness ----------------
-replace_body(
-    orig[3],
-    [
-        [("What already exists", {"bold": True, "color": CRIMSON})],
-        [
-            (
-                "•  The track gives four starter agents: support, helpdesk, incident, and data-analyst. Commercial and open-source products already do each job well. A category pitch fails screening because judges already know mature products in each category.",
-                {},
-            )
-        ],
-        [("Where they fall short for this job", {"bold": True, "color": CRIMSON})],
-        [
-            (
-                "•  None of the four agents owns finance approvals. The brief names chasing approvals as manual work. Generic agents answer questions. An ERP records invoices. Neither tool joins inbox, ERP, and sheet evidence into one gated payment decision. Neither tool chases an exception to a controlled payment.",
-                {},
-            )
-        ],
-        [("What we do differently", {"bold": True, "color": CRIMSON})],
-        [
-            (
-                "•  IRIS does one specific job: AP exception chasing. It joins inbox, ERP, and sheet evidence. Releasing payment cannot undo the action. Tool Approval is therefore load-bearing. The agent cannot finish without a human Allow. The gate moves risk from automatic payment to human judgment. The audit trail shows each source, action, and human decision. It proves which evidence supports the payment.",
-                {},
-            )
-        ],
-        [
-            (
-                "•  The system injects an ERP timeout during the run. Verified live: the agent retries, falls back to the goods-receipt sheet, and flags the gap in the final report.",
-                {},
-            )
-        ],
-    ],
-    size=14.5,
+s4body.top = Inches(2.35)
+s4body.height = Inches(1.45)
+cap_rows = [
+    ("Capability", "How this agent uses it", "Why the agent fails without it"),
+    (
+        "01 Tool Approval compulsory",
+        "Step 6 gates erp.release_payment, inbox.send_email and inbox.send_chase before they run. Allow and Deny were both verified: deny blocked release, allow released in the mock.",
+        "Without this gate the agent releases payment on a mismatched invoice and no human sees the error.",
+    ),
+    (
+        "02 Sub-Agents",
+        "The Reconciler matches invoices and the Chaser triages and drafts in isolated contexts.",
+        "A shared context with ledger and threads overflows and one failure kills the whole run.",
+    ),
+    (
+        "03 MCP Tools and Skills",
+        "Custom MCP connects the mock ERP, the mock inbox and the goods-receipt sheet.",
+        "Without this access the agent cannot reach the systems and the job is impossible.",
+    ),
+    (
+        "04 Context Engineering",
+        "The Reconciler digests a 500-row ledger outside root context and compaction protects the root.",
+        "If the dump fills the root context, compaction loses run state and the final report becomes garbled.",
+    ),
+]
+gt4 = orig[3].shapes.add_table(
+    len(cap_rows), 3, Inches(0.6), Inches(3.95), Inches(12.13), Inches(2.55)
 )
+tbl4 = gt4.table
+tbl4.columns[0].width = Inches(2.9)
+tbl4.columns[1].width = Inches(4.6)
+tbl4.columns[2].width = Inches(4.63)
+tbl4.rows[0].height = Inches(0.35)
+tbl4.rows[1].height = Inches(0.75)
+tbl4.rows[2].height = Inches(0.5)
+tbl4.rows[3].height = Inches(0.45)
+tbl4.rows[4].height = Inches(0.5)
+for r, row in enumerate(cap_rows):
+    for c, val in enumerate(row):
+        if r == 0:
+            style_cell(
+                tbl4.cell(r, c), val, size=10.5, bold=True, color=WHITE, fill=NAVY
+            )
+        else:
+            style_cell(
+                tbl4.cell(r, c),
+                val,
+                size=10 if c == 0 else 9,
+                bold=(c == 0),
+                fill=WHITE if r % 2 else CREAM,
+            )
 
 # ---------------- Slide 5 (04): Tech stack + Architecture ----------------
 replace_body(
@@ -512,174 +600,10 @@ for r, (a, b) in enumerate(rows_data):
     style_cell(tbl.cell(r, 0), a, size=11.5, bold=True, color=WHITE, fill=NAVY2)
     style_cell(tbl.cell(r, 1), b, size=11.5, fill=WHITE if r % 2 == 0 else WARM)
 
-# ---------------- New: Agent workflow ----------------
-wf = new_content_slide(prs, "TRIGGER TO REPORT", "AGENT WORKFLOW")
-wf_steps = [
-    # (number, title, body, fill) reading order snake: row1 L->R, row2 R->L
-    (
-        "TRIGGER",
-        "AP clerk types “Sweep today’s AP exceptions”. The synthetic mock inbox holds 8 invoices. The agent plans the run next.",
-        NAVY2,
-    ),
-    (
-        "STEP 1 PLAN",
-        "The root agent writes a visible plan. It names each step and its sub-agent or tool. The visible plan lets humans follow every later step.",
-        NAVY2,
-    ),
-    (
-        "STEP 2 INGEST",
-        "Root calls inbox.list_invoices(), erp.get_purchase_order() and sheet.get_goods_receipts(). Three sources stop single-source matches.",
-        NAVY2,
-    ),
-    (
-        "STEP 3 MATCH",
-        "The Reconciler digests a 500-row ledger in its own context. It flags quantity mismatch, price variance, missing goods receipt, and duplicate invoice.",
-        NAVY2,
-    ),
-    (
-        "STEP 4 TRIAGE",
-        "The Chaser classifies each exception by policy. It resolves the approver from the directory. It drafts a chase. The gated send prevents wrong sends.",
-        NAVY2,
-    ),
-    (
-        "STEP 5 RESOLVE",
-        "The root proposes approve for payment, hold, or return to vendor per exception, with evidence. Evidence stops blind approval.",
-        NAVY2,
-    ),
-    (
-        "STEP 6 GATE",
-        "Tool Approval pauses before irreversible actions. A human selects Allow or Deny in the chat UI. This blocks irreversible errors.",
-        CRIMSON,
-    ),
-    (
-        "STEP 7 REPORT",
-        "The report shows the exception table, evidence, actions taken or blocked, and the approval audit trail. The team verifies decisions in under 2 minutes.",
-        MAROON,
-    ),
-]
-pos = [
-    (0.6, 2.45),
-    (3.83, 2.45),
-    (7.06, 2.45),
-    (10.29, 2.45),
-    (10.29, 4.35),
-    (7.06, 4.35),
-    (3.83, 4.35),
-    (0.6, 4.35),
-]
-BW, BH = 2.95, 1.45
-for (title, body, fill), (bx, by) in zip(wf_steps, pos):
-    add_box(wf, bx, by, BW, BH, title, body, fill=fill, title_size=12, body_size=10.5)
-for ax, ay in [(3.58, 3.05), (6.81, 3.05), (10.04, 3.05)]:
-    add_arrow(wf, ax, ay, 0.22, 0.24)
-add_arrow(wf, 11.62, 3.93, 0.26, 0.4, shape=MSO_SHAPE.DOWN_ARROW)
-for ax, ay in [(10.04, 4.95), (6.81, 4.95), (3.58, 4.95)]:
-    add_arrow(wf, ax, ay, 0.22, 0.24, shape=MSO_SHAPE.LEFT_ARROW)
-tb = wf.shapes.add_textbox(Inches(0.6), Inches(6.0), Inches(12.13), Inches(0.5))
-rich_para(
-    tb.text_frame,
-    [
-        (
-            "7 steps, 7 or more tool calls, 3 data sources. Reads and drafts run ungated. Only irreversible actions pause at Step 6.",
-            {"bold": True},
-        ),
-    ],
-    size=12.5,
-    first=True,
-    align=PP_ALIGN.CENTER,
-)
+# Workflow (slide 3) and capability map (slide 4) are integrated above.
 
-# ---------------- New: Capability map ----------------
-cap = new_content_slide(prs, "FOUR CORE CAPABILITIES", "TRUEFORGE CAPABILITY MAP")
-cap_rows = [
-    ("Capability", "How this agent uses it", "Why the agent fails without it"),
-    (
-        "01 Tool Approval compulsory",
-        "Step 6 gates erp.release_payment and inbox.send_email before they run. Allow and Deny were both verified: deny blocked release, allow released in the mock.",
-        "Without this gate the agent releases payment on a mismatched invoice and no human sees the error.",
-    ),
-    (
-        "02 Sub-Agents",
-        "The Reconciler matches invoices and the Chaser triages and drafts in isolated contexts.",
-        "A shared context with ledger and threads overflows and one failure kills the whole run.",
-    ),
-    (
-        "03 MCP Tools and Skills",
-        "Custom MCP connects the mock ERP, the mock inbox and the goods-receipt sheet.",
-        "Without this access the agent cannot reach the systems and the job is impossible.",
-    ),
-    (
-        "04 Context Engineering",
-        "The Reconciler digests a 500-row ledger outside root context and compaction protects the root.",
-        "If the dump fills the root context, compaction loses run state and the final report becomes garbled.",
-    ),
-    (
-        "Future extension path",
-        "Future work adds Memory with Zep free tier, Sandboxed Code Execution with Daytona and a custom Skill.",
-        "Memory recalls prior runs. The sandbox runs code safely. A Skill packages a repeatable procedure.",
-    ),
-]
-gt = cap.shapes.add_table(
-    len(cap_rows), 3, Inches(0.6), Inches(2.4), Inches(12.13), Inches(3.05)
-)
-tbl = gt.table
-tbl.columns[0].width = Inches(2.9)
-tbl.columns[1].width = Inches(4.6)
-tbl.columns[2].width = Inches(4.63)
-for r, row in enumerate(cap_rows):
-    for c, val in enumerate(row):
-        if r == 0:
-            style_cell(tbl.cell(r, c), val, size=12, bold=True, color=WHITE, fill=NAVY)
-        elif r == len(cap_rows) - 1:
-            style_cell(
-                tbl.cell(r, c),
-                val,
-                size=11.5,
-                bold=(c == 0),
-                color=GREY,
-                fill=WARM,
-                italic=(c > 0),
-            )
-        else:
-            style_cell(
-                tbl.cell(r, c),
-                val,
-                size=10.5 if (r == 1 and c == 1) else 11.5,
-                bold=(c == 0),
-                fill=WHITE if r % 2 else CREAM,
-            )
-gb = cap.shapes.add_shape(
-    MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(5.68), Inches(12.13), Inches(0.95)
-)
-gb.adjustments[0] = 0.08
-gb.fill.solid()
-gb.fill.fore_color.rgb = MAROON
-gb.line.fill.background()
-gb.shadow.inherit = False
-tf = gb.text_frame
-clear_tf(tf)
-tf.margin_left = Inches(0.18)
-tf.margin_right = Inches(0.18)
-tf.margin_top = Inches(0.08)
-para(
-    tf,
-    "Three tools cannot run without human approval.",
-    size=12,
-    bold=True,
-    color=WHITE,
-    first=True,
-    space_after=2,
-)
-para(
-    tf,
-    "The gate covers erp.release_payment, inbox.send_email and inbox.send_chase. List and get tools and drafts stay ungated.",
-    size=12,
-    color=WHITE,
-    space_after=0,
-)
-
-# ---------------- New: Failure drill + Feasibility ----------------
-ff = new_content_slide(prs, "SAFETY AND FEASIBILITY", "FAILURE DRILL AND FEASIBILITY")
+# ---------------- Slide 6 (new): Safety and Feasibility ----------------
+ff = new_content_slide(prs, "05", "SAFETY AND FEASIBILITY")
 ff_rows = [
     ("Most likely failure", "What the agent does", "What it never does"),
     (
@@ -699,27 +623,30 @@ ff_rows = [
     ),
 ]
 gt = ff.shapes.add_table(
-    len(ff_rows), 3, Inches(0.6), Inches(2.35), Inches(12.13), Inches(2.15)
+    len(ff_rows), 3, Inches(0.6), Inches(2.30), Inches(12.13), Inches(2.05)
 )
 tbl = gt.table
 tbl.columns[0].width = Inches(3.1)
 tbl.columns[1].width = Inches(4.7)
 tbl.columns[2].width = Inches(4.33)
+tbl.rows[0].height = Inches(0.32)
+for rr in (1, 2, 3):
+    tbl.rows[rr].height = Inches(0.58)
 for r, row in enumerate(ff_rows):
     for c, val in enumerate(row):
         if r == 0:
             style_cell(
-                tbl.cell(r, c), val, size=12, bold=True, color=WHITE, fill=CRIMSON
+                tbl.cell(r, c), val, size=11, bold=True, color=WHITE, fill=CRIMSON
             )
         else:
             style_cell(
                 tbl.cell(r, c),
                 val,
-                size=11.5,
+                size=10.5,
                 bold=(c == 0),
                 fill=WHITE if r % 2 else CREAM,
             )
-tb = ff.shapes.add_textbox(Inches(0.6), Inches(4.68), Inches(12.13), Inches(1.95))
+tb = ff.shapes.add_textbox(Inches(0.6), Inches(4.52), Inches(12.13), Inches(2.05))
 tf = tb.text_frame
 clear_tf(tf)
 feas = [
@@ -744,12 +671,12 @@ for i, (a, b) in enumerate(feas):
     rich_para(
         tf,
         [(a, {"bold": True, "color": CRIMSON}), (b, {})],
-        size=11.5,
+        size=11,
         first=(i == 0),
         space_after=4,
     )
 
-# ---------------- Slide 9 (orig 6): Team ----------------
+# ---------------- Slide 7 (orig 5): Team ----------------
 team_names = ["Siddhesh Kadlag", "Prachi Kale", "Triveni Dange", "Harshal Pawar"]
 team_labels = ["TEAM LEAD", "MEMBER 1", "MEMBER 2 (OPTIONAL)", "MEMBER 3 (OPTIONAL)"]
 detail_shapes = [sh for sh in orig[5].shapes if sh.name.endswith("details")]
@@ -766,46 +693,44 @@ for sh, name, label in zip(detail_shapes, team_names, team_labels):
     )
     para(sh.text_frame, f"Name: {name}", size=14, space_after=0)
 
-# Slide 10 (orig 7 Reach out): organiser contacts stay as template chrome;
-# title and instruction line match the liked deck (no "!!", no instruction text).
-for sh in orig[6].shapes:
-    if not sh.has_text_frame:
-        continue
-    if sh.name == "Text 4":
-        runs = [r for p in sh.text_frame.paragraphs for r in p.runs]
-        if runs:
-            runs[0].text = "REACH OUT TO US"
-            for r in runs[1:]:
-                r.text = ""
-    elif sh.text_frame.text.strip().startswith("INSTRUCTION"):
-        clear_tf(sh.text_frame)
+# The template REACH OUT slide (orig[6]) is dropped to honour the
+# official 7-slide limit (template notes it can be removed on submission).
 
-# ---------------- Reorder to final 10 ----------------
-final = [orig[0], orig[1], orig[2], wf, orig[3], orig[4], cap, ff, orig[5], orig[6]]
+# ---------------- Reorder to final 7, dropping REACH OUT ----------------
+# Final: title, problem, product+workflow, uniqueness+capability map,
+# tech stack, safety/feasibility (new), team.
+final = [orig[0], orig[1], orig[2], orig[3], orig[4], ff, orig[5]]
 sldIdLst = prs.slides._sldIdLst
-id_by_slide = {}
-for sld in prs.slides:
-    # map via element id attribute built by python-pptx: slide element r:id lookup done by order helper below
-    pass
-# Build mapping element -> slide object using _sldIdLst children order corresponds to prs.slides order at construction time.
-# Current prs.slides order: orig0..6, wf, cap, ff  (new appended in creation order wf, cap, ff)
+# Current prs.slides order: orig0..6, ff (new appended last).
 current = list(prs.slides)
 elem_of = {id(s): el for s, el in zip(current, list(sldIdLst))}
+drop_el = elem_of[id(orig[6])]
+drop_rid = drop_el.get(qn("r:id")) if drop_el is not None else None
 for el in list(sldIdLst):
     sldIdLst.remove(el)
 for s in final:
     sldIdLst.append(elem_of[id(s)])
+if drop_rid:
+    try:
+        prs.part.drop_rel(drop_rid)
+    except Exception:
+        pass
 for i, s in enumerate(final, 1):
     if i > 1:  # title slide has no page number in the template
         slide_number(s, i)
 
 # ---------------- Speaker notes: mapping (AC) ----------------
 MAP = (
-    "Slide mapping — official template 01–05 plus track-required content: "
-    "S1 title, team, domain and track; S2 problem; S3 product idea; "
-    "S4 agent workflow from trigger to report; S5 uniqueness; "
-    "S6 tech stack and architecture; S7 TrueForge capability map; "
-    "S8 failure drill and feasibility; S9 team; S10 reach out.\n"
+    "Slide mapping (exactly 7 slides, official template look): "
+    "S1 title, team, domain and track; S2 01 problem; S3 02 product idea "
+    "with compact workflow chain TRIGGER to REPORT (gate at Step 6, reads "
+    "and drafts ungated); S4 03 uniqueness condensed to two blocks plus "
+    "TrueForge capability map (Tool Approval compulsory with verified Allow "
+    "and Deny, Sub-Agents, MCP Tools and Skills, Context Engineering); "
+    "S5 04 tech stack and architecture MODEL to MCP TOOLS AND SKILLS to "
+    "TRUEFORGE 0.188.0 to INTERFACE; S6 safety and feasibility (failure "
+    "drill table, build sequence, risks, cost, Round 2 scope); S7 team "
+    "members. REACH OUT slide dropped for the 7-slide limit.\n"
     "Copy follows the liked narrative in complete plain sentences, with these "
     "updated facts only: the cloud model is primary (OpenRouter, "
     "nvidia/nemotron-3-ultra-550b-a55b:free, free tier) and measured 8/8 "
@@ -821,7 +746,7 @@ for s in final:
 prs.core_properties.title = "Code Relay 5.0 — Team IRIS: IRIS Payables Sentinel"
 prs.core_properties.author = "Team IRIS"
 prs.core_properties.subject = (
-    "Round 1 idea submission deck (10 slides) from the official template"
+    "Round 1 idea submission deck (7 slides) from the official template"
 )
 prs.save(OUT)
 print("saved", OUT, "slides:", len(prs.slides.__iter__.__self__._sldIdLst))

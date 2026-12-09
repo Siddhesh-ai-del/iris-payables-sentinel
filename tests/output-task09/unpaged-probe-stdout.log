@@ -1,0 +1,6 @@
+PENDING BEFORE: {"http": 200, "count": 8, "statuses": {"INV-1041": "pending", "INV-1042": "pending", "INV-1043": "pending", "INV-1044": "pending", "INV-1045": "pending", "INV-1046": "pending", "INV-1047": "pending", "INV-1048": "pending"}}
+POST /sessions -> HTTP 201 session_id=01m9ddd1afs14jkhvcrdwzydvt
+POST /turns -> HTTP 200 turn_id=01m9ddd1ak2s2vjq1spp10z5r0 t=18:15:38
+PENDING AFTER: {"http": 200, "count": 8, "statuses": {"INV-1041": "pending", "INV-1042": "pending", "INV-1043": "pending", "INV-1044": "pending", "INV-1045": "pending", "INV-1046": "pending", "INV-1047": "pending", "INV-1048": "pending"}}
+DONE label=unpaged-probe state=done timed_out=False elapsed=42.1s pauses=0 gated_calls=0 reconciler_valid=False score=0/8 chaser_valid=False ledger_calls=2 markers={'LargeToolResponse': 0, 'large_tool': 0, 'offload': 0, 'compaction': 0, 'compact': 0, 'context_exceeded': 0, 'too_large': 0, 'truncat': 0, 'overflow': 0, 'context.*(exceed|limit|window|full)': 0, 'retry': 0, 'blocked': 3, 'too large': 3, 'max.*token': 0, 'TokenLimit': 0, 'InputTooLarge': 0}
+saved /tmp/opencode/task09/unpaged-probe-result.json + unpaged-probe.log

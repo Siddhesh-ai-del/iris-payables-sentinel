@@ -409,7 +409,7 @@ replace_body(
     [
         (
             takeaway(
-                "IRIS checks every invoice, then stops for your Allow before payment.",
+                "The agent checks every invoice, then stops for your Allow before payment.",
                 size=18,
             ),
             18,
@@ -417,7 +417,7 @@ replace_body(
         ),
         (
             body_para(
-                "IRIS matches the invoice, the PO, and the GR. "
+                "The agent matches the invoice, the PO, and the GR. "
                 "It drafts the chase, then waits for your Allow."
             ),
             14.5,
@@ -427,7 +427,7 @@ replace_body(
         (
             bullet(
                 "Ungated means the agent acts without asking you. "
-                "IRIS never sends ungated."
+                "The agent never sends ungated."
             ),
             14.5,
             4,
@@ -446,7 +446,7 @@ replace_body(
 )
 
 s3_steps = [
-    ("STEP 0 \u00b7 TRIGGER", "You trigger IRIS", NAVY2),
+    ("STEP 0 \u00b7 TRIGGER", "You trigger the agent", NAVY2),
     ("STEP 1 \u00b7 PLAN", "MATCH: plan in chat", NAVY2),
     ("STEP 2 \u00b7 INGEST", "MATCH: inbox, ERP, sheet", NAVY2),
     ("STEP 3 \u00b7 MATCH", "MATCH: flag price gaps", NAVY2),
@@ -498,7 +498,7 @@ s4 = orig[3]
 replace_body(
     s4,
     [
-        (takeaway("IRIS stops for your Allow before any payment moves."), 19, 7),
+        (takeaway("The agent stops for your Allow before any payment moves."), 19, 7),
         (
             bullet("DevRev and Sierra reply and refund. They do not check invoices."),
             14.5,
@@ -511,7 +511,7 @@ replace_body(
         ),
         (bullet("OpsAgent restarts services. It gives no finance approvals."), 14.5, 4),
         (
-            bullet("Vs clerk/chatbot: IRIS drafts, but cannot pay/send without Allow."),
+            bullet("Vs clerk/chatbot: the agent drafts, but cannot pay/send without Allow."),
             14.5,
             0,
         ),
@@ -841,7 +841,7 @@ for i, s in enumerate(final, 1):
         slide_number(s, i)
 
 notes = [
-    "We are team IRIS. IRIS checks invoices and stops before payment.\n"
+    "We are Team IRIS. The agent checks invoices and stops before payment.\n"
     "Track: TrueFoundry TrueForge own idea on accounts payable exceptions.",
     "Clerk opens inbox, ERP, and payment list for each invoice.\n"
     "INV-1043 gap is USD 100. Six of eight test invoices were held.",

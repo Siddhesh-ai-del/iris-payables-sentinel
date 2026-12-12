@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "name": "ollama-local/qwen25-7b",
+      "model_id": "qwen2.5:7b",
+      "provider": {
+        "name": "ollama-local"
+      },
+      "properties": {
+        "context_length": 32768,
+        "auto_routing": {
+          "supported": false,
+          "unsupported_reason": "The model has no canonical model mapping."
+        }
+      },
+      "canonical_model": null,
+      "warning": "Reasoning effort is not configured for this model, which may affect TrueForge's performance."
+    },
+    {
+      "name": "ollama-local/qwen3-8b",
+      "model_id": "qwen3:8b",
+      "provider": {
+        "name": "ollama-local"
+      },
+      "properties": {
+        "context_length": 40960,
+        "auto_routing": {
+          "supported": false,
+          "unsupported_reason": "The model has no canonical model mapping."
+        }
+      },
+      "canonical_model": null,
+      "warning": "Reasoning effort is not configured for this model, which may affect TrueForge's performance."
+    }
+  ]
+}

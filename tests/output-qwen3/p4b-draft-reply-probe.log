@@ -1,0 +1,28 @@
+POST /sessions -> HTTP 201 session_id=01m9d8rbhs2k1hfxcpyw76nerz
+POST /turns -> HTTP 200 turn_id=01m9d8rbhznz9dbnaxn0s1n2mg t=0.0s
+
+=== SUMMARY p4b elapsed=44.1s final=done timeout=False pauses=[] events=6 saved=tests/output-qwen3/p4b-draft-reply-probe-result.json
+thread_created=[]
+tool_calls=[('inbox_draft_reply', 'main')]
+finish_reasons=[{'thread_id': 'main', 'finish': 'tool_calls', 'has_content': False}, {'thread_id': 'main', 'finish': 'stop', 'has_content': True}]
+markers={'ContextOverflow': 0, 'context_overflow': 0, 'Headers Timeout': 0, 'timeout': 0, 'Timeout': 0, 'failed': 0, 'error': 0, 'FinishReason': 0} raw_errors=[]
+[thread=main] tool_call inbox_draft_reply args={"invoice_id":"INV-1042","exception_type":"qty_mismatch","tone":"professional"}
+[thread=main] finish=tool_calls
+[thread=main] text: The draft reply for invoice INV-1042 (qty_mismatch) is:
+
+```
+Hello Priya,
+
+Invoice INV-1042 (Northwind Industrial) cannot be paid as billed:
+- PO PO-502: ordered 100 units at USD undefined
+- Invoiced: 120 units at USD 45 (USD 5400)
+- Goods receipt: GR-9002
+- Exception type: qty_mismatch
+
+Please confirm the correct resolution (accept / credit / correct invoice) so we can release or return this invoice. Tone: professional.
+
+Accounts Payable (mock)
+``` 
+
+This draft is ready for approval but will not be sent until explicitly authorized.
+[thread=main] finish=stop

@@ -526,7 +526,7 @@ for sh in s5.shapes:
 boxes = [
     (
         "MODEL",
-        "OpenRouter serves the primary model (nvidia/nemotron-3-ultra-550b-a55b:free, free tier) through a custom OpenAI-compatible provider. Local Ollama (qwen2.5:7b) is the privacy/offline fallback. Measured 8/8 twice.",
+        "OpenRouter serves the primary model (nvidia/nemotron-3-ultra-550b-a55b:free, free tier) through a custom OpenAI-compatible provider. Local llama.cpp (Nanbeige4.3 3B) is the privacy/offline fallback. Measured 8/8 twice.",
         NAVY2,
     ),
     (
@@ -732,7 +732,7 @@ MAP = (
     "Copy follows the liked narrative in complete plain sentences, with these "
     "updated facts only: the cloud model is primary (OpenRouter, "
     "nvidia/nemotron-3-ultra-550b-a55b:free, free tier) and measured 8/8 "
-    "exception accuracy twice; local Ollama qwen2.5:7b is the fallback; "
+    "exception accuracy twice; local llama.cpp Nanbeige4.3 3B is the fallback; "
     "no API key is committed to the repository and the cloud key lives only "
     "in local server settings; Allow and Deny were both verified at the "
     "approval gate; six injected ERP timeouts produced six retries, a "

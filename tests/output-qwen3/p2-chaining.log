@@ -1,0 +1,27 @@
+POST /sessions -> HTTP 201 session_id=01m9d85mxpga8j2w7q2w4xtsz9
+POST /turns -> HTTP 200 turn_id=01m9d85mxvxm0tpshb8q8dxnzz t=0.0s
+TIMEOUT after 240s final_state=running events=12
+cancel -> 200 {}
+
+=== SUMMARY p2 elapsed=240.9s final=running timeout=True pauses=[] events=15 saved=tests/output-qwen3/p2-chaining-result.json
+thread_created=[('Reconciler', '59a1d7da-cf9e-457c-9c42-546a24c02312'), ('Chaser', 'eea971b3-19cf-4c8a-9852-db17b3cfcd6a')]
+tool_calls=[('create_sub_agent', 'main'), ('create_sub_agent', 'main'), ('erp_get_purchase_order', '59a1d7da-cf9e-457c-9c42-546a24c02312'), ('sheet_get_goods_receipts', '59a1d7da-cf9e-457c-9c42-546a24c02312'), ('erp_get_ledger_dump', '59a1d7da-cf9e-457c-9c42-546a24c02312')]
+finish_reasons=[{'thread_id': 'main', 'finish': 'tool_calls', 'has_content': False}, {'thread_id': '59a1d7da-cf9e-457c-9c42-546a24c02312', 'finish': 'tool_calls', 'has_content': False}, {'thread_id': 'eea971b3-19cf-4c8a-9852-db17b3cfcd6a', 'finish': 'stop', 'has_content': True}]
+markers={'ContextOverflow': 0, 'context_overflow': 0, 'Headers Timeout': 0, 'timeout': 0, 'Timeout': 0, 'failed': 0, 'error': 2, 'FinishReason': 0} raw_errors=['cancel http 200']
+reconciler_raw=None
+reconciler_parsed_note=no raw parsed=None
+chaser_raw=[]
+chaser_parsed_note=ok strict parsed=None
+[thread=main] tool_call create_sub_agent args={"name":"Reconciler","input":"You must call tools before you reply. Replying without calling the tools below is wrong. After the tool calls, your final reply must be ONLY a JSON array of exactly 8 objects in invoice order, with no other text. Classify all 8 invoices. Invoice data already known to you (invoice_id, po_id, qty_invoiced, unit_price_invoiced, amount_invoiced, goods_receipt_id): INV-104...<len=2344>
+[thread=main] tool_call create_sub_agent args={"name":"Chaser","input":"Your ONLY final reply must be a JSON array. No other text. You are a sub-agent with no access to the parent conversation. Here is the Reconciler exception list JSON - copy is below: \u003ccopy the Reconciler JSON result verbatim here\u003e. Approver directory (exception_type -\u003e approver): qty_mismatch -\u003e Priya Nair \u003cpriya.nair@company.example\u003e; price_v...<len=1305>
+[thread=main] finish=tool_calls
+[thread=59a1d7da-cf9e-457c-9c42-546a24c02312] thread.created title=Reconciler
+[thread=eea971b3-19cf-4c8a-9852-db17b3cfcd6a] thread.created title=Chaser
+[thread=59a1d7da-cf9e-457c-9c42-546a24c02312] tool_call erp_get_purchase_order args={}
+[thread=59a1d7da-cf9e-457c-9c42-546a24c02312] tool_call sheet_get_goods_receipts args={}
+[thread=59a1d7da-cf9e-457c-9c42-546a24c02312] tool_call erp_get_ledger_dump args={"limit":5,"offset":0}
+[thread=59a1d7da-cf9e-457c-9c42-546a24c02312] finish=tool_calls
+[thread=eea971b3-19cf-4c8a-9852-db17b3cfcd6a] text: []
+[thread=eea971b3-19cf-4c8a-9852-db17b3cfcd6a] finish=stop
+[thread=eea971b3-19cf-4c8a-9852-db17b3cfcd6a] thread.done title=Chaser
+[thread=59a1d7da-cf9e-457c-9c42-546a24c02312] thread.done title=Reconciler

@@ -1,310 +1,368 @@
 #!/usr/bin/env python3
-"""Build the 1-page AgentCard_IRIS.pdf (A4 portrait) for Team IRIS.
+"""Build AgentCard_IRIS.pdf ON TOP of the official Code Relay 5.0 template.
 
-Mirrors the official Agent Card template
-(3d73a6ff-ee36-4569-9540-05987e822e4c.pdf, Web2 Agentic AI track):
-header (team / college / members) + fields 01-14 in template order/layout.
+The official template (3d73a6ff-ee36-4569-9540-05987e822e4c.pdf, repo root,
+Canva/A4) is used as the live page: its branding, logos, boxes and footer
+stay untouched. We only
 
-Content is cross-checked field-by-field against
-deck/CodeRelay5_IRIS_skeleton.pptx - see consistency-checklist.md.
-Facts only; [TBD] where unknown. Requires reportlab.
+  1. redact the template's per-field hint text (text layer only, images kept),
+  2. paint white over the hint/dotted-line area inside each box, and
+  3. typeset Team IRIS's answers into the boxes in Poppins ~8pt.
 
-Usage: python3 agentcard/build_agentcard.py [output.pdf]
-Default output: <repo-root>/AgentCard_IRIS.pdf
+Box coordinates were measured from the template's background image
+(left column x=39.9-287.3, right x=296.4-543.8; see BOX below).
+The script asserts that no field overflows its box.
+
+Content is trimmed to fit the official boxes (kept in FIELDS below) and
+cross-checked against deck/CodeRelay5_IRIS_skeleton.pptx - see
+consistency-checklist.md. Facts only.
+
+Dependencies: pymupdf (`pip install pymupdf`); Poppins fonts vendored in
+agentcard/fonts/ (SIL OFL, see fonts/OFL.txt).
+
+Usage:
+    python3 agentcard/build_agentcard.py [template.pdf] [output.pdf]
+Defaults: template = <repo-root>/3d73a6ff-ee36-4569-9540-05987e822e4c.pdf
+          output   = <repo-root>/AgentCard_IRIS.pdf
 """
 
 import sys
 from pathlib import Path
 
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.lib.colors import HexColor, white
-from reportlab.lib.enums import TA_LEFT
-from reportlab.pdfgen import canvas
-from reportlab.platypus import Paragraph
+import pymupdf
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO_ROOT / "AgentCard_IRIS.pdf"
+FONT_DIR = Path(__file__).resolve().parent / "fonts"
+TEMPLATE_DEFAULT = REPO_ROOT / "3d73a6ff-ee36-4569-9540-05987e822e4c.pdf"
+OUT_DEFAULT = REPO_ROOT / "AgentCard_IRIS.pdf"
 
-W, H = A4  # 595.28 x 841.89
-M = 32  # side margin
-CW = W - 2 * M  # content width
-COL = (CW - 14) / 2  # half-field width (14pt gutter)
+SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else TEMPLATE_DEFAULT
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else OUT_DEFAULT
 
-NAVY = HexColor("#14304D")
-TEAL = HexColor("#0E7C7B")
-INK = HexColor("#1B2733")
-MUTED = HexColor("#5A6B7A")
-RULE = HexColor("#C9D4DE")
-LIGHT = HexColor("#EEF3F7")
-
-s_title = ParagraphStyle(
-    "title", fontName="Helvetica-Bold", fontSize=26, leading=28, textColor=NAVY
-)
-s_eye = ParagraphStyle(
-    "eye", fontName="Helvetica-Bold", fontSize=7.5, leading=10, textColor=TEAL
-)
-s_sub = ParagraphStyle(
-    "sub", fontName="Helvetica", fontSize=8.5, leading=11, textColor=MUTED
-)
-s_head_lbl = ParagraphStyle(
-    "hlbl", fontName="Helvetica-Bold", fontSize=6.8, leading=9, textColor=MUTED
-)
-s_head_val = ParagraphStyle(
-    "hval", fontName="Helvetica-Bold", fontSize=9.5, leading=12, textColor=INK
-)
-s_head_val_sm = ParagraphStyle(
-    "hvalsm", fontName="Helvetica", fontSize=8.2, leading=11, textColor=INK
-)
-s_fhead = ParagraphStyle(
-    "fhead", fontName="Helvetica-Bold", fontSize=9, leading=11, textColor=NAVY
-)
-s_body = ParagraphStyle(
-    "body", fontName="Helvetica", fontSize=8.1, leading=10.6, textColor=INK
-)
-s_foot = ParagraphStyle(
-    "foot", fontName="Helvetica", fontSize=7, leading=9, textColor=MUTED
-)
-
-
-def para(text, style, x, y_top, width):
-    """Draw a Paragraph with its top at y_top; return its bottom y."""
-    p = Paragraph(text, style)
-    _, h = p.wrap(width, 10000)
-    p.drawOn(c, x, y_top - h)
-    return y_top - h
-
-
-def field(num, title, body_html, x, y_top, width):
-    """Draw one numbered field (heading + body); return bottom y."""
-    y = para(
-        f'<font color="#0E7C7B">{num}</font>&nbsp;&nbsp;{title}',
-        s_fhead,
-        x,
-        y_top,
-        width,
-    )
-    y -= 3
-    y = para(body_html, s_body, x, y, width)
-    return y
-
-
-def row(num_title_a, body_a, num_title_b, body_b, y_top):
-    """Two side-by-side fields; return y below the taller one."""
-    ba = field(*num_title_a, body_a, M, y_top, COL) if num_title_a else y_top
-    bb = field(*num_title_b, body_b, M + COL + 14, y_top, COL) if num_title_b else y_top
-    y = min(ba, bb) - 10
-    c.setStrokeColor(RULE)
-    c.setLineWidth(0.6)
-    c.line(M, y + 5, W - M, y + 5)
-    return y - 2
-
-
-# ---------------------------------------------------------------- content
-# Kept short, ASCII-safe for Helvetica extraction. Agrees with the deck
-# (see consistency-checklist.md). No capability is claimed that the
-# running demo does not have.
-FIELDS = {
-    "01": (
-        "Agent name and sub-track",
-        "<b>IRIS Payables Sentinel</b> - Own idea: AP exception resolution "
-        "(Web2 Agentic AI &amp; Automation track).",
-    ),
-    "02": (
-        "The job (one sentence)",
-        "Reconciles each invoice against its PO and goods receipt, drafts a "
-        "chase to the right approver, and pauses for human approval before "
-        "releasing any payment.",
-    ),
-    "03": (
-        "Trigger",
-        'An AP clerk sends "Sweep today\'s AP exceptions" in the TrueForge '
-        "chat UI; the synthetic 8-invoice batch is already in the mock inbox.",
-    ),
-    "04": (
-        "Expected run length",
-        "7 steps, 11+ tool calls, 3 data sources. Budget at least 420s "
-        "(~7 min) for a full sweep on the free cloud primary (queueing / "
-        "retry); one recorded run took 186.4s.",
-    ),
-    "05": (
-        "Model(s) and why",
-        "Primary: OpenRouter <b>nvidia/nemotron-3-ultra-550b-a55b:free</b> "
-        "via TrueForge custom provider (free tier) - Reconciler 8/8 twice, "
-        "incl. evidence. Fallback: local Ollama <b>qwen2.5:7b</b> "
-        "(ollama-local, localhost:11434/v1) for privacy / offline.",
-    ),
-    "06": (
-        "Tools and Skills used",
-        "Custom MCP over HTTP (mock ERP, mock inbox, goods-receipt sheet): "
-        "get_purchase_order, get_ledger_dump, release_payment*, "
-        "list_invoices, draft_reply, send_email*, send_chase*, "
-        "get_goods_receipts. (* = approval-gated.) Exa MCP optional; "
-        "no custom Skill claimed unless shipped.",
-    ),
-    "07": (
-        "Agent design patterns used (4 or more)",
-        "<b>1. Tool Approval (Human Approval, compulsory)</b> - Step 6 gates "
-        "by literal tool name before payment / send. Without it: agent pays "
-        "mismatched invoices and emails vendors unreviewed.<br/>"
-        "<b>2. Sub-Agents</b> - Reconciler + Chaser in isolated contexts, "
-        "sequentially chained. Without it: ledger + threads + plan overflow "
-        "one context; one failure kills the whole run.<br/>"
-        "<b>3. MCP Tools &amp; Skills</b> - Custom mock MCP over HTTP "
-        "(ERP / inbox / GR sheet). Without it: no access to those systems - "
-        "the job is impossible, not degraded.<br/>"
-        "<b>4. Context Engineering</b> - 520-row ledger digested in the "
-        "Reconciler context; compaction on. Without it: large dump in root "
-        "context loses run state and garbles the report.<br/>"
-        "<b>Not claimed:</b> Memory (Zep) and Sandboxed Code Execution "
-        "(Daytona) - stretch only.",
-    ),
-    "08": (
-        "Irreversible actions gated by Human Approval",
-        "<b>erp.release_payment</b> - Step 6, before any payment state "
-        "change (clean invoices only).<br/>"
-        "<b>inbox.send_email</b> - Step 6, per-message Allow before sending.<br/>"
-        "<b>inbox.send_chase</b> - Step 6, batched Allow before chasing "
-        "approver. Reads/drafts ungated. DENY blocked release (invoice "
-        "unchanged); ALLOW released (local fallback); cloud ALLOW pending quota.",
-    ),
-    "09": (
-        "Sub-agents and their roles",
-        "<b>Root</b> plans, gates, resolves, reports. <b>Reconciler</b> does "
-        "the 3-way match, hands back strict JSON (classification + evidence "
-        "per invoice). <b>Chaser</b> (sequential, after Reconciler) resolves "
-        "the approver, drafts via draft_reply, hands back "
-        "approver / resolution / draft - never sends.",
-    ),
-    "10": (
-        "What Memory stores between runs",
-        "No long-term memory provider claimed in Round 1; Zep memory is "
-        "stretch. Run state persists in TrueForge session/thread context; "
-        "prior exception outcomes are not carried between runs - the next "
-        "run starts fresh from the fixtures.",
-    ),
-    "11": (
-        "What the final report shows",
-        "Counts by classification (clean / qty_mismatch / price_variance / "
-        "missing_gr / duplicate); table: invoice, PO, classification, "
-        "evidence, recommended action, approval, action taken; plus drafts "
-        "created (not sent), failures &amp; recoveries, approval audit "
-        "trail. Actable in under 2 minutes.",
-    ),
-    "12": (
-        "Top 3 failure modes and the agent's response",
-        "1. <b>ERP timeout</b> - ERP-timeout injection verified live: "
-        "retries, goods-receipt fallback, flagged in report "
-        "(run 197.6s, 8/8); never release against an unverified PO.<br/>"
-        "2. <b>Wrong approver / ambiguous exception</b> - hold that item, "
-        "pause and escalate to the human, re-resolve approver from the "
-        "directory; never chase the wrong person.<br/>"
-        "3. <b>MCP / model failure (incl. free-tier timeout)</b> - halt that "
-        "step only (root keeps the plan), re-run the single step or report "
-        "blocked; ~7 min budget + retry; never fail silently, never fall "
-        "back to an ungated send / payment.",
-    ),
-    "13": (
-        "Data used",
-        "100% synthetic fixtures, committed: 8 invoices, 6 POs, 520-row "
-        "ledger, invoice emails, approver directory, chase threads, GR CSV, "
-        "expected exceptions. No real data, no keys in repo (OpenRouter key "
-        "via env var, server-side only); cloud path sends synthetic data "
-        "to OpenRouter only.",
-    ),
-    "14": (
-        "Framework and interface",
-        "<b>@truefoundry/trueforge pinned exact 0.188.0</b> (never "
-        "@latest). Interface: bundled TrueForge chat UI - visible plan, "
-        "Allow/Deny buttons, final report. No custom UI / TS SDK in Round 1.",
-    ),
+FONTS = {
+    "reg": ("Poppins-Regular", FONT_DIR / "Poppins-Regular.ttf"),
+    "semi": ("Poppins-SemiBold", FONT_DIR / "Poppins-SemiBold.ttf"),
 }
 
-c = canvas.Canvas(str(OUT), pagesize=A4)
-c.setTitle("Code Relay 5.0 - Agent Card - Team IRIS")
-c.setAuthor("Team IRIS")
+# Box geometry in template page points (top-origin), measured from the
+# template background image borders.
+BOX = {
+    "01": (39.9, 219.8, 287.3, 265.0),
+    "02": (296.4, 219.8, 543.8, 265.0),
+    "03": (39.9, 273.9, 287.3, 319.7),
+    "04": (296.4, 273.9, 543.8, 319.7),
+    "05": (39.9, 328.5, 287.3, 401.3),
+    "06": (296.4, 328.5, 543.8, 401.3),
+    "07": (39.9, 410.1, 543.8, 492.9),
+    "08": (39.9, 501.8, 287.3, 568.7),
+    "09": (296.4, 501.8, 543.8, 568.7),
+    "10": (39.9, 577.5, 287.3, 638.0),
+    "11": (296.4, 577.5, 543.8, 638.0),
+    "12": (39.9, 647.4, 543.8, 729.7),
+    "13": (39.9, 739.1, 287.3, 783.7),
+    "14": (296.4, 739.1, 543.8, 783.7),
+}
+# Official title/number bbox bottoms (from the template text spans).
+TITLE_BOTTOM = {
+    "01": 238.4,
+    "02": 238.4,
+    "03": 292.4,
+    "04": 292.4,
+    "05": 347.2,
+    "06": 347.2,
+    "07": 428.9,
+    "08": 520.4,
+    "09": 520.4,
+    "10": 596.2,
+    "11": 596.2,
+    "12": 665.9,
+    "13": 757.4,
+    "14": 757.4,
+}
+TEXT_X = {"L": 47.2, "R": 303.8}
+HEADER = {
+    "team": ((39.9, 168.7, 180.2, 210.4), 47.2),
+    "college": ((188.9, 168.7, 330.0, 210.4), 196.9),
+    "members": ((339.2, 168.7, 543.8, 210.4), 346.5),
+}
+HEADER_LABEL_BOTTOM = 184.9
+INK = (0.03, 0.09, 0.22)  # ~#071649, the template's title navy
+FS = 8.0
+LEADING = 10.2
 
-y = H - 30
-y = para(
-    "CODE RELAY 5.0 &nbsp;|&nbsp; IIT BHUBANESWAR &nbsp;-&nbsp; WEB2 TRACK "
-    "&middot; AI &amp; AUTOMATION",
-    s_eye,
-    M,
-    y,
-    CW,
-)
-y -= 4
-y = para("AGENT CARD", s_title, M, y, CW)
-y -= 2
-y = para(
-    "One page that explains your agent. Fill every field, keep it short "
-    "and make sure it agrees with your deck.",
-    s_sub,
-    M,
-    y,
-    CW,
-)
-y -= 14
+R, S = "reg", "semi"
+# Styled runs per field; text trimmed to fit the official boxes at ~8pt.
+# Agrees with the deck (consistency-checklist.md). No capability is claimed
+# that the running demo does not have.
+FIELDS = {
+    "01": [
+        (S, "IRIS Payables Sentinel:"),
+        (
+            R,
+            " checking bills before payment, wrong or duplicate. Our idea, Web2 AI sub-track.",
+        ),
+    ],
+    "02": [
+        (
+            R,
+            "Software checks bills against orders and delivery notes, not by hand, so a clerk pays only after tapping Allow.",
+        )
+    ],
+    "03": [
+        (
+            R,
+            'An accounts clerk types "Sweep today\'s bills" in chat. Eight made-up bills are waiting in the inbox.',
+        )
+    ],
+    "04": [
+        (
+            R,
+            "7 steps, 11+ checks, 3 data sources. Allow ~7 minutes (free system may queue); recorded: 186.4 seconds.",
+        )
+    ],
+    "05": [
+        (S, "Main model: "),
+        (
+            R,
+            "OpenRouter, the online AI service (free, so no cost, but slow). nvidia/nemotron-3-ultra-550b-a55b:free got 8 of 8 bills right, twice. ",
+        ),
+        (S, "Backup: "),
+        (R, "llama.cpp Nanbeige4.3 3B on our laptop for privacy."),
+    ],
+    "06": [
+        (S, "Three linked systems:"),
+        (
+            R,
+            " orders, inbox mail, delivery list. We read bills and orders, check deliveries, draft replies. Paying or sending stops for a human Allow: release_payment, send_email, send_chase.",
+        ),
+    ],
+    "07": [
+        (S, "1. Tool Approval (human must-have): "),
+        (
+            R,
+            "at Step 6, a person taps Allow or Deny before pay/send. Without it, wrong bills get paid. ",
+        ),
+        (S, "2. Sub-Agents: "),
+        (
+            R,
+            "checker and writer work apart, in turn. Without it, one shared note pile overflows and one failure stops all. ",
+        ),
+        (S, "3. MCP Tools & Skills: "),
+        (
+            R,
+            "MCP, the standard tool plug, connects us to order, mail and delivery systems so we can read bills. Without it, we see nothing. ",
+        ),
+        (S, "4. Context Engineering: "),
+        (
+            R,
+            "checker alone works through the 520-row bill list. Without it, the boss loses track of checked bills. ",
+        ),
+        (S, "Not claimed: "),
+        (R, "memory (Zep), test computer (Daytona), stretch only."),
+    ],
+    "08": [
+        (S, "Stop at Step 6, wait for Allow: "),
+        (
+            R,
+            "erp.release_payment pays only matching bills. inbox.send_email/send_chase: only after Allow. Deny test in cloud: bill unpaid. Allow test on laptop: paid. Cloud Allow is not claimed: the free daily limit blocked it.",
+        ),
+    ],
+    "09": [
+        (S, "Root (boss): "),
+        (R, "plans, asks, reports. "),
+        (S, "Reconciler (checker): "),
+        (
+            R,
+            "matches bill/order/delivery note; returns result + proof per bill in a fixed pass/fail format. ",
+        ),
+        (S, "Chaser (writer): "),
+        (
+            R,
+            "finds approver in list, drafts follow-up note, never sends.",
+        ),
+    ],
+    "10": [
+        (
+            R,
+            "None claimed yet. A memory service (Zep) is a stretch goal. Each run starts fresh from the practice bills; past results are not carried over.",
+        )
+    ],
+    "11": [
+        (
+            R,
+            "Recorded run: 2 of 8 bills clean, 6 held (wrong counts/prices, missing deliveries, one duplicate), each with proof. One row per bill. Act in under 2 minutes.",
+        )
+    ],
+    "12": [
+        (S, "1. Order system stalls "),
+        (
+            R,
+            "(tested live; the 197.6-second run still got 8 of 8): we retry, use the delivery list, and flag it in that bill's report row, shown in chat. Never pay unchecked bills. ",
+        ),
+        (S, "2. Wrong approver or unclear: "),
+        (
+            R,
+            "stop that bill; chat asks the clerk to confirm the approver before any draft is made. Never chase the wrong person. ",
+        ),
+        (S, "3. Tool/AI failure: "),
+        (
+            R,
+            "stop that step only, retry it, or the chat and report row say 'blocked' and why. The clerk always hears about it; we never pay/send without Allow.",
+        ),
+    ],
+    "13": [
+        (
+            R,
+            "100% practice data: 8 bills, 6 orders, 520-row list, emails, approver + delivery lists. No real data or keys.",
+        )
+    ],
+    "14": [
+        (S, "@truefoundry/trueforge 0.188.0 pinned exact "),
+        (R, "(never @latest); bundled chat page: plan, Allow/Deny, report."),
+    ],
+}
+HEADER_VALUES = {
+    "team": [(S, "IRIS")],
+    "college": [(S, "Late G. N. Sapkal College of Engineering, Nashik")],
+    "members": [(R, "Siddhesh Kadlag, Prachi Kale, Triveni Dange, Harshal Pawar")],
+}
 
-# header band: team / college / members
-band_h = 46
-c.setFillColor(LIGHT)
-c.roundRect(M, y - band_h, CW, band_h, 6, stroke=0, fill=1)
-c.setFillColor(NAVY)
-col_w = [150, 110, CW - 150 - 110 - 24]
-xs = [M + 12, M + 12 + col_w[0] + 4, M + 12 + col_w[0] + col_w[1] + 8]
-para("TEAM NAME", s_head_lbl, xs[0], y - 8, col_w[0])
-para("IRIS", s_head_val, xs[0], y - 20, col_w[0])
-para("COLLEGE", s_head_lbl, xs[1], y - 8, col_w[1])
-para("[TBD]", s_head_val, xs[1], y - 20, col_w[1])
-para("TEAM MEMBERS", s_head_lbl, xs[2], y - 8, col_w[2])
-para(
-    "Siddhesh Kadlag (lead), Prachi Kale, Triveni Dange, Harshal Pawar",
-    s_head_val_sm,
-    xs[2],
-    y - 20,
-    col_w[2],
-)
-y -= band_h + 14
+
+def wrap_runs(runs, fonts, fontsize, max_w):
+    """Greedy word wrap over styled runs -> lines of (style, word)."""
+    tokens = [(style, w) for style, text in runs for w in text.split(" ") if w]
+    lines, cur, cur_w = [], [], 0.0
+    for style, word in tokens:
+        ww = fonts[style].text_length(word, fontsize)
+        sp = fonts[style].text_length(" ", fontsize) if cur else 0.0
+        if cur and cur_w + sp + ww > max_w:
+            lines.append(cur)
+            cur, cur_w, sp = [], 0.0, 0.0
+        if ww > max_w:  # hard-break a token longer than the line
+            chunk = ""
+            for ch in word:
+                if chunk and fonts[style].text_length(chunk + ch, fontsize) > max_w:
+                    lines.append([(style, chunk)])
+                    chunk = ch
+                else:
+                    chunk += ch
+            cur, cur_w = [(style, chunk)], fonts[style].text_length(chunk, fontsize)
+            continue
+        cur_w += sp
+        cur.append((style, word))
+        cur_w += ww
+    if cur:
+        lines.append(cur)
+    return lines
 
 
-def T(n):
-    """(number, TITLE) pair for field()/row()."""
-    return (n, FIELDS[n][0].upper())
+def main():
+    for _, path in FONTS.values():
+        if not path.exists():
+            raise SystemExit(
+                f"missing font {path} (Poppins, SIL OFL - see agentcard/fonts/OFL.txt)"
+            )
+    if not SRC.exists():
+        raise SystemExit(f"official template not found: {SRC}")
+
+    doc = pymupdf.open(SRC)
+    page = doc[0]
+    fonts = {}
+    for key, (name, path) in FONTS.items():
+        fonts[key] = pymupdf.Font(fontfile=str(path))
+        page.insert_font(fontname=name, fontfile=str(path))
+
+    # 1) Redact only the template hint spans (Poppins-Medium ~5.9pt);
+    #    keep the background image and all other text/graphics untouched.
+    n_redact = 0
+    for block in page.get_text("dict")["blocks"]:
+        if block["type"] != 0:
+            continue
+        for line in block["lines"]:
+            for span in line["spans"]:
+                # Hint spans are 5.9pt inside the boxes (y > 160). The tighter
+                # tolerance + y guard keep the 6.2pt "IN ASSOCIATION WITH"
+                # header text (y ~52) from being redacted (round-1 review).
+                if abs(span["size"] - 5.9) < 0.15 and span["bbox"][1] > 160:
+                    r = pymupdf.Rect(span["bbox"])
+                    r.x0 -= 2
+                    r.x1 += 2
+                    # No upward expansion: the TEAM MEMBERS label bbox
+                    # overlaps its hint bbox by 0.3pt and must survive.
+                    r.y0 += 0.8
+                    r.y1 += 1
+                    page.add_redact_annot(r)
+                    n_redact += 1
+    page.apply_redactions(
+        images=pymupdf.PDF_REDACT_IMAGE_NONE,
+        graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+        text=pymupdf.PDF_REDACT_TEXT_REMOVE,
+    )
+    print(f"redacted {n_redact} template hint spans")
+
+    def cover_below(x0, x1, y_top, y_bottom):
+        page.draw_rect(
+            pymupdf.Rect(x0 + 2, y_top, x1 - 2, y_bottom - 1.5),
+            color=(1, 1, 1),
+            fill=(1, 1, 1),
+            overlay=True,
+        )
+
+    def draw_block(runs, x, first_baseline, max_w, fontsize, leading):
+        lines = wrap_runs(runs, fonts, fontsize, max_w)
+        writer = pymupdf.TextWriter(page.rect)
+        y = first_baseline
+        for line in lines:
+            cx = x
+            for style, word in line:
+                writer.append(pymupdf.Point(cx, y), word + " ", fonts[style], fontsize)
+                cx += fonts[style].text_length(word + " ", fontsize)
+            y += leading
+        writer.write_text(page, color=INK)
+        return lines
+
+    def check(label, n_lines, first_baseline, leading, box_bottom):
+        last = first_baseline + (n_lines - 1) * leading + 2
+        status = "OK" if last <= box_bottom - 3 else "OVERFLOW"
+        print(
+            f"  {label}: {n_lines} line(s), last~{last:.0f}pt vs box bottom {box_bottom:.0f}pt  {status}"
+        )
+        if status != "OK":
+            raise SystemExit(
+                f"field {label} overflows its box - trim its text in FIELDS"
+            )
+
+    # 2) Header boxes: cover below the label only, then write the value.
+    for key, (box, tx) in HEADER.items():
+        x0, _y0, x1, y1 = box
+        cover_below(x0, x1, HEADER_LABEL_BOTTOM + 1, y1)
+        fs = 11.0 if key == "team" else FS
+        lines = draw_block(
+            HEADER_VALUES[key], tx, HEADER_LABEL_BOTTOM + 10.5, (x1 - 7) - tx, fs, 10.0
+        )
+        check(key, len(lines), HEADER_LABEL_BOTTOM + 10.5, 10.0, y1)
+
+    # 3) Fields 01-14: cover below the official title, then write the answer.
+    for num, runs in FIELDS.items():
+        x0, _y0, x1, y1 = BOX[num]
+        tb = TITLE_BOTTOM[num]
+        cover_below(x0, x1, tb + 1, y1)
+        tx = TEXT_X["R"] if x0 > 200 else TEXT_X["L"]
+        lines = draw_block(runs, tx, tb + 10.5, (x1 - 7) - tx, FS, LEADING)
+        check(num, len(lines), tb + 10.5, LEADING, y1)
+
+    assert doc.page_count == 1
+    doc.set_metadata(
+        {
+            "title": "Code Relay 5.0 - Agent Card - Team IRIS",
+            "author": "Team IRIS",
+            "subject": "Official Agent Card template (Web2 Agentic AI & Automation), filled on template",
+            "keywords": "Code Relay 5.0, Agent Card, IRIS",
+        }
+    )
+    doc.save(OUT, garbage=3, deflate=True)
+    print(f"wrote {OUT} ({OUT.stat().st_size} bytes), 1 page")
 
 
-def B(n):
-    return FIELDS[n][1]
-
-
-def rule(y):
-    c.setStrokeColor(RULE)
-    c.setLineWidth(0.6)
-    c.line(M, y + 5, W - M, y + 5)
-    return y - 2
-
-
-y = row(T("01"), B("01"), T("02"), B("02"), y)
-y = row(T("03"), B("03"), T("04"), B("04"), y)
-y = row(T("05"), B("05"), T("06"), B("06"), y)
-y = rule(field(*T("07"), B("07"), M, y, CW) - 10)
-y = row(T("08"), B("08"), T("09"), B("09"), y)
-y = row(T("10"), B("10"), T("11"), B("11"), y)
-y = rule(field(*T("12"), B("12"), M, y, CW) - 10)
-y = row(T("13"), B("13"), T("14"), B("14"), y)
-
-y -= 2
-para(
-    "Fill every field. One page only. Save as AgentCard_&lt;TeamName&gt;.pdf "
-    "and upload it on Unstop with your deck. &nbsp;|&nbsp; @CODERELAY_IITBBS",
-    s_foot,
-    M,
-    y,
-    CW,
-)
-para("1", ParagraphStyle("pg", parent=s_foot, alignment=2), W - M - 20, y, 20)
-
-assert y > 24, f"content overflow: y={y:.0f}pt (page bottom margin 24pt)"
-c.showPage()
-c.save()
-print(f"wrote {OUT} ({OUT.stat().st_size} bytes), bottom y={y:.0f}pt")
+if __name__ == "__main__":
+    main()

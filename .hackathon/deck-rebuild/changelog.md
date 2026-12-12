@@ -26,3 +26,9 @@ Changed (post-review surgical patch only): slide-3 report bullet now reads "1-pa
 1. "Isn't this just a chatbot?" — No: it executes an 8-box workflow across 3 systems, drafts chases, and stops at a human gate before payment/email; the video shows the release only after Allow.
 2. "What if the model fails or times out?" — ERP timeout: retry → delivery-sheet fallback → flagged in report (round 2: 197.6s, 8/8). Unclear case: hold + pass to human. Tool failure: stop that step only, report blocked; the gate backstops every send/payment.
 3. "Why TrueForge's UI, not your own app?" — The track mandates TrueForge (chat UI is a declared legal interface). Round 1 proves the agent job; Round 2 wraps @truefoundry/trueforge-ui so the demo looks like our product.
+
+## Round 4 — v4 STE redistribution (user-directed scrap-and-rebuild, 7 slides kept)
+Fresh builder `deck/build_deck_v4.py`: STE-flavored paragraphs (≤20-word sentences, active voice, terms defined in own sentences), content redistributed (invoice-bar visual slide 2, enlarged gate screenshot slide 3, slide-5 density halved), one hero example thread (INV-1043 held / INV-1041 released-at-gate labelled).
+Reviewer (fresh): REVISE, scores 6/6/5/6/5/4/6 — better than v3 on Clarity/Story/Proof/Readability, equal elsewhere. SHIPPED v4 (best of 4).
+Post-review micro-patch (unreviewed, wording only): removed 2 of 4 "never ungated" mantra instances (slide-4 baseline bullet, slide-5 drill cell); report bullet separates reading time from 197.6s run time.
+Standing weaknesses unchanged: slide-5 density (template), no custom Skill (declared), competitor sourcing debt, slide-6 sparseness (no invented details).

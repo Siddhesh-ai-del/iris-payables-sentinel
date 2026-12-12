@@ -768,7 +768,7 @@ feas = [
     ("Risks:  ", "we cover them with local fallback, fixed version, gate rehearsal."),
     (
         "Cost and next round:  ",
-        "\u20b90 in Round 1. Round 2 runs Jan 15-17. Embeddable UI wrap is planned.",
+        "\u20b90 in Round 1. Round 2 runs Jan 15-17. Round 2 embeds our own UI (@truefoundry/trueforge-ui).",
     ),
 ]
 for i, (a, b) in enumerate(feas):

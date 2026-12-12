@@ -1,0 +1,74 @@
+CODE RELAY 5.0                                                                                                                             IIT BHUBANESWAR
+
+
+                                                                                                        IN ASSOCIATION WITH
+
+  WEB2 TRACK · AI & AUTOMATION
+
+
+
+
+AGENT CARD
+One page that explains your agent. Fill every field, keep it short and
+make sure it agrees with your deck.
+
+
+  TEAM NAME                                         COLLEGE                                            TEAM MEMBERS
+                                                                                                       Names of all 2 to 4 members
+
+
+
+
+  01    Agent name and sub-track                                                        02     The job (one sentence)
+  Which of the four sub-tracks you chose                                                What real job does the agent complete?
+
+
+
+
+  03    Trigger                                                                         04 Expected run length
+  What starts a run, and when?                                                          How long does one run take? How many steps?
+
+
+
+
+  05    Model(s) and why                                                                06     Tools and Skills used
+  Provider and reason: cost, speed, privacy                                             MCP servers, APIs, custom Skills (at least 2 tools or data sources)
+
+
+
+
+  07    Agent design patterns used (4 or more)
+  For each: where in the workflow it is used and why the agent fails without it. Human Approval is compulsory.
+
+
+
+
+  08    Irreversible actions gated by Human Approval                                    09     Sub-agents and their roles
+  List each action and the exact point where the agent pauses                           If any: what each does and what it hands back
+
+
+
+
+  10    What Memory stores between runs                                                 11     What the final report shows
+  And how that changes the next run                                                     A human should be able to act on it in under 2 minutes
+
+
+
+
+  12    Top 3 failure modes and the agent's response
+  How it fails, what it does, and how a human finds out
+
+
+
+
+  13    Data used                                                                       14     Framework and interface
+  Synthetic, anonymized or open source                                                  TrueForge or another framework; chat UI, SDK, API or dashboard
+
+
+
+
+Fill every field. One page only. Save as AgentCard_<TeamName>.pdf and upload it on Unstop with your deck.                                  @CODERELAY_IITBBS
+
+
+                                                                                                                                                              1
+

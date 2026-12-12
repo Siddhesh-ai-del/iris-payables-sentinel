@@ -1,0 +1,209 @@
+CODE    RELAY     5. 0                                                                                          IIT   BHUBANESWAR
+
+
+
+
+   WEB2     TRACK
+
+
+
+
+AGENTIC AI &
+AUTOMATION
+Build the agent that does the work, and asks before it acts.
+
+
+
+
+    IN ASSOCIATION WITH
+
+
+
+
+OVERVIEW
+Every organization has work nobody wants to do by hand: triaging alerts, reconciling spreadsheets, answering routine requests,
+chasing approvals. Build an AI agent that takes over real work, runs a multi-step job on its own and still asks a human before it
+does anything it cannot undo.
+
+
+
+THE FIRST STEP: IDEATHON
+Design an agent that completes a real job of 5+ steps across 2+ tools or data sources. It must plan, act, recover from at least
+one failure, pause for human approval before any irreversible action and end with a report a human can act on in under 2
+minutes. You'll plan your idea around TrueForge, an MIT-licensed, open-source agent harness from TrueFoundry. It handles the
+hard parts of a production agent: model routing across 20+ LLM providers, MCP tools, Skills, sandboxed code execution, sub-
+agents, memory, context compaction and human-in-the-loop approvals.
+
+
+
+IDEAS TO GET YOU STARTED                    PICK ONE OR BRING YOUR OWN
+
+
+
+
+                Support Resolution Agent                                              Internal Helpdesk Agent
+                Resolves customer tickets end to end by                               Handles IT and HR requests such as access,
+
+    01          reading order, billing and account data, takes
+                actions such as refunds or updates, and
+                                                                         02           leave and onboarding across an organisation's
+                                                                                      internal tools, with the right permissions for
+                escalates to a human when it should.                                  each user.
+
+
+
+
+                Data Analyst Agent                                                    Incident Response Agent
+                Answers business questions in plain language                          Reads alerts, logs and metrics, finds the likely
+
+   03           by querying databases, running analysis and
+                producing charts or reports.
+                                                                         04           cause of an outage and suggests or applies a
+                                                                                      fix, with a human approving risky actions.
+
+
+
+
+                Multi-Agent Workflow
+   05           Several agents that work together on one business process, such as procurement, hiring or sales operations, each with
+                its own role and tools.
+
+
+
+
+                                                                                                                                         01
+CODE     RELAY       5. 0                                                                                                IIT   BHUBANESWAR
+
+
+
+
+MANDATORY TRUEFORGE REQUIREMENTS
+Every submission must use at least 4 of the 6 core capabilities below, and Tool Approval is compulsory. For each one, state
+where in your workflow it is used and why the agent fails without it.
+
+  #       TRUEFORGE CAPABILITY                    WHAT JUDGES EXPECT TO SEE
+
+
+
+          Tool Approval
+  01      COMPULSORY
+                                                  A list of the irreversible actions and the exact point where the agent pauses for a human.
+
+
+  02      Sub-Agents                              How the job is split, with the role of each sub-agent and what it hands back.
+
+
+  03      Memory                                  What the agent remembers between runs and how that changes the next run.
+
+
+                                                  Compaction, Code Mode, Large Tool Results or Deferred Tools: how the agent handles large
+  04      Context Engineering
+                                                  outputs such as logs and tables without overflowing its context.
+
+                                                  Which MCP servers and custom Skills (SKILL.md) the agent calls, why each is needed and
+  05      MCP Tools & Skills
+                                                  what happens when one fails.
+
+
+  06      Sandboxed Code Execution                What code the agent runs in the sandbox, and how it checks the result before acting on it.
+
+
+
+
+   ALSO DECLARE                                                                   GROUND RULES
+       Model(s): which provider(s), and why (cost, speed, local                      Free to enter. No paid tools or keys needed in Round 1. Use
+       or privacy).                                                                  free tiers or open-source models.
+       Tools: which MCP servers, and any custom Skills                               Shortlisted teams get Open Harness tokens for Round 2.
+       (SKILL.md).                                                                   Synthetic or anonymized data only. Never commit API
+       Interface: TrueForge chat UI, the TypeScript SDK                              keys.
+       (@truefoundry/trueforge-sdk), the embeddable UI
+       (@truefoundry/trueforge-ui) or the HTTP API.
+
+
+
+
+HOW YOU ARE JUDGED                    +10 PROTOTYPE BONUS
+
+
+
+
+30                          20                      20                        15                      10                       5
+Agent design depth          Problem & agent fit     Safety & failure design   Architecture &          Report & UX              Clarity
+                                                                              feasibility
+
+
+
+
+   NOT ACCEPTED             Generic Q&A chatbots, “chat with your PDF”, plain RAG over notes, resume screeners and study buddies, unless
+                            they clearly meet the mandatory requirements. Judges will mark these down.
+
+
+
+
+                                                                                                                                                   02
+CODE    RELAY    5. 0                                                                                                 IIT   BHUBANESWAR
+
+
+
+
+SUBMISSION GUIDELINES
+Round 1 is a design and prototype round: submit a sharp blueprint of your agent, or go further and ship a working prototype.
+Teams submit at one of two tiers. Both are judged on the same rubric; Prototype teams can earn the build bonus.
+
+
+ TIER                                 WHO IT'S FOR                              REQUIRED ON UNSTOP
+
+
+
+ Blueprint                            Teams pitching the design                 Pitch deck (PDF) + Agent Card (PDF)
+
+                                      Teams with a sample working               Pitch deck (PDF) + Agent Card (PDF) + demo video (max 3
+ Prototype
+                                      agent on TrueForge                        min, one live approval and the final report) + GitHub repo
+
+
+
+
+1. PITCH DECK            PDF · MAX 10 SLIDES · MAX 10 MB · OFFICIAL TEMPLATE
+
+
+
+
+ #       SLIDE CONTENT                        WHAT TO SHOW
+
+
+
+ 01      Agent workflow                       A step-by-step diagram from the trigger to the final report.
+
+
+ 02      Architecture                         Model → Tools/Skills → TrueForge layers → your interface.
+
+
+ 03      TrueForge capability map             The 4+ capabilities you use, where each one is used and why.
+
+
+ 04      Failure Drill                        The 3 most likely ways your agent fails and what it does in each case.
+
+
+ 05      Feasibility                          What you'll build first, the risks and the costs.
+
+
+
+
+2. AGENT CARD            PDF · 1 PAGE · MANDATORY
+
+
+
+A one-page spec of your agent, filled in on the official Agent Card template. Fill every field, keep it short and make sure it agrees
+with your deck. Save it as AgentCard_<TeamName>.pdf and upload it on Unstop with your deck.
+
+
+                       TrueForge on GitHub (MIT)            TrueForge Quickstart          TrueForge overview          Daytona (sandbox for
+  RESOURCES            github.com/truefoundry/trueforge     trueforge.dev/quickstart      truefoundry.com/trueforge   Skills)
+                                                                                                                      daytona.io
+
+
+
+
+                                                                                                                                             03
+

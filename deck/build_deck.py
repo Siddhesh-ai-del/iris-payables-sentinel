@@ -571,7 +571,7 @@ rows_data = [
     ),
     (
         "Deploy",
-        "Round 1 on localhost only. A clean clone sets up in 10 commands or fewer.",
+        "Round 1 localhost only; clean clone in 10 commands or fewer. Round 2: embeddable UI (@truefoundry/trueforge-ui) wrap.",
     ),
 ]
 gt = s5.shapes.add_table(

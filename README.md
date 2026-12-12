@@ -108,6 +108,10 @@ Team IRIS discloses the following pre-existing components, used but not authored
 
 Built by Team IRIS in this repository are the mock MCP server, the synthetic fixtures and expected-exception ground truth, the agent spec and its registration scripts, the workflow instructions in that spec, the local run notes, the deck skeleton and build script, the fixture-reset script, and these project documents. Mock state is in-memory only and resets when the mock server restarts. The cloud primary path needs an OpenRouter credential, which must be supplied through the `OPENROUTER_API_KEY` environment variable only, is stored only in the TrueForge server-side provider config, and is never committed; the optional local fallback path needs no API key because Ollama is used keyless and the mock MCP runs on localhost without credentials.
 
+## Round 2 roadmap
+
+If we reach Round 2 (30 hours on-site), wrapping the embeddable UI (`@truefoundry/trueforge-ui`) around our agent is the obvious upgrade — that would make the demo look like our product instead of TrueForge's. Round 1 intentionally uses TrueForge's bundled chat UI (declared in the deck and Agent Card): the judged work is the agent design, approval gates, and mock systems, all of which are ours.
+
 ## Quick start
 
 Prerequisites assumed, not installed by these steps: Node.js available for the mock server and for running TrueForge via `npx` (the mock package requires Node 18 or newer; `[UNVERIFIED]` what minimum TrueForge itself requires, so follow its own quick-start if your Node is older), plus `git`, `curl`, and `python3` for the registration scripts, plus an OpenRouter API key supplied through the environment (step 2). Ollama is not required for the cloud primary path in these steps; it is only for the optional local fallback described after the steps. On the free cloud tier, allow at least 420s for a single-turn full sweep, with a smoke check and one retry before falling back locally (see `.hackathon/decisions/model-decision.md`, cloud-pivot amendment).

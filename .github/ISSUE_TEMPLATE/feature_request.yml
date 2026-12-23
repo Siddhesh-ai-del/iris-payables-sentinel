@@ -1,0 +1,58 @@
+name: Feature request
+description: Propose a capability or an improvement.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > This is a public issue. Do not include secrets, real vendor data or
+        > personal information. All project data must stay synthetic.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe the situation first, not the solution.
+      placeholder: When a goods receipt is missing, the chase is drafted for the wrong approver because...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What would you like to happen? Keep it optional if you only have the problem.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: principle
+    attributes:
+      label: Which principle does this advance?
+      options:
+        - Synthetic data only
+        - Approval before irreversible action
+        - Evidence over assertion
+        - Reproducible local stack
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This request uses no real data or secrets.
+          required: true

@@ -1,0 +1,118 @@
+name: Bug report
+description: Report something that does not work as documented.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > This is a public issue. Redact API keys, tokens, `.env` contents and any
+        > personal data before posting. Logs and screenshots are public forever.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This is not a security vulnerability (those go to Security Advisories).
+          required: true
+        - label: I removed secrets and personal data from everything pasted below.
+          required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and its impact.
+      placeholder: The approval gate did not pause before erp.release_payment ran.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands, in order.
+      placeholder: |
+        1. node mock-mcp/server.js
+        2. npx --yes @truefoundry/trueforge@0.188.0 --port 8790
+        3. bash agent/create-agent.sh
+        4. Send "Sweep today's AP exceptions"
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Redacted output. This is rendered as code, so paste raw text.
+      render: shell
+    validations:
+      required: false
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other / unknown
+    validations:
+      required: true
+
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: Output of `node --version`.
+      placeholder: v22.0.0
+    validations:
+      required: true
+
+  - type: input
+    id: trueforge
+    attributes:
+      label: TrueForge version
+      description: The pinned version should be 0.188.0.
+      placeholder: 0.188.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: model
+    attributes:
+      label: Model in use
+      options:
+        - openrouter/nemotron-3-ultra-free (cloud primary)
+        - ollama-local/qwen25-7b (local fallback)
+        - Other / not sure
+    validations:
+      required: false
+
+  - type: input
+    id: interface
+    attributes:
+      label: Interface
+      description: Chat UI, HTTP API, or a specific script.
+      placeholder: TrueForge chat UI at localhost:8790
+    validations:
+      required: false

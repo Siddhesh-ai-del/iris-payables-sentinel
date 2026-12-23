@@ -1,13 +1,30 @@
+# Local agent state
 .eos/memory/session/
 
-# Local secrets and keys — never commit (TASK-11)
+# Local secrets and keys — never commit
 .env
 .env.*
 !.env.example
 *.pem
 *.key
 
-# Local tooling state (TASK-11)
+# Local tooling state
 node_modules/
 .trueforge/
 local/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+
+# Generated evidence, renders and probe transcripts
+.hackathon/deck-rebuild/renders-*/
+.hackathon/evidence/session-artifacts/
+tests/output-*/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp

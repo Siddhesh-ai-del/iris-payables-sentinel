@@ -87,23 +87,50 @@ No install step is needed for the mock server itself: it has zero npm dependenci
 
 ## Architecture
 
-The Round 1 structure:
+The Round 1 run flow:
 
+```mermaid
+flowchart TD
+    CHAT["TrueForge chat UI<br/>localhost:8790"]
+
+    subgraph AGENT["Agent runtime"]
+        ROOT["IRIS Payables Sentinel<br/>root agent"]
+        REC["Reconciler sub-agent<br/>three-way match and classification"]
+        CHA["Chaser sub-agent<br/>policy, approver and draft"]
+        GATE{"Approval gate<br/>literal tool names"}
+        REPORT["Report artifact<br/>readable in under 2 minutes"]
+    end
+
+    subgraph MOCK["Mock MCP over HTTP - localhost:8791"]
+        ERP["/mcp/erp<br/>purchase orders, ledger, payment release"]
+        INBOX["/mcp/inbox<br/>invoices, threads, draft reply, send"]
+        SHEET["/mcp/sheet<br/>goods receipts"]
+    end
+
+    CHAT --> ROOT
+    ROOT -->|create_sub_agent| REC
+    ROOT -->|create_sub_agent| CHA
+    REC --> ERP
+    REC --> SHEET
+    CHA --> INBOX
+    ROOT --> GATE
+    GATE -->|Allow| ACTION["Release payment<br/>Send email or chase"]
+    GATE -->|Deny| BLOCKED["Action blocked<br/>recorded in report"]
+    ACTION --> REPORT
+    BLOCKED --> REPORT
 ```
-TrueForge chat UI (localhost:8790)
-        │
-        ▼
-IRIS Payables Sentinel (root agent)
-        ├── Reconciler sub-agent ── three-way match, classification
-        ├── Chaser sub-agent ────── policy, approver, draft
-        ├── approval gate ───────── literal tool names
-        └── report artifact
-                    │
-                    ▼
-        mock MCP over HTTP (localhost:8791)
-        ├── /mcp/erp    purchase orders, ledger, payment release
-        ├── /mcp/inbox  invoices, threads, draft reply, send
-        └── /mcp/sheet  goods receipts
+
+Where the approval boundary sits:
+
+```mermaid
+flowchart LR
+    PAY["erp.release_payment"] --> GATE{"Human Allow or Deny"}
+    MAIL["inbox.send_email"] --> GATE
+    CHASE["inbox.send_chase"] --> GATE
+    GATE -->|Allow| EFFECT["Mock in-memory effect"]
+    GATE -->|Deny| NOOP["No effect, recorded in report"]
+    READ["get_* and list_* tools"] --> DIRECT["Direct tool result"]
+    DRAFT["inbox.draft_reply"] --> DIRECT
 ```
 
 - **Runtime:** TrueForge 0.188.0 (MIT, by TrueFoundry), pinned exactly.
